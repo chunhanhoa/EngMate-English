@@ -156,7 +156,7 @@
                 const urlParams = new URLSearchParams(window.location.search);
                 const testId = urlParams.get('testId');
                 
-                console.log('🔍 Loading result for test ID:', testId);
+                console.log(' Loading result for test ID:', testId);
                 
                 if (!testId) {
                     showToast('Không tìm thấy ID bài kiểm tra', 'error');
@@ -166,10 +166,11 @@
                 
                 if (isAuthenticated()) {
                     try {
-                        console.log('📡 Trying to load from database...');
+                        console.log(' Trying to load from database...');
                         const token = getToken();
                         
-                        const response = await fetch(`http://localhost:5000/api/tests/user/result/${testId}`, {
+                        const apiBase = window.API_BASE_URL || window.location.origin + '/api';
+                        const response = await fetch(`${apiBase}/tests/user/result/${testId}`, {
                             headers: {
                                 'Authorization': `Bearer ${token}`,
                                 'Content-Type': 'application/json'
@@ -178,7 +179,7 @@
                         
                         if (response.ok) {
                             const dbResult = await response.json();
-                            console.log('✅ Loaded result from database:', dbResult);
+                            console.log(' Loaded result from database:', dbResult);
                             
                             
                             currentTestResult = {
@@ -202,17 +203,17 @@
                             displayTestResult();
                             return;
                         } else {
-                            console.log('⚠️ No result in database, trying localStorage...');
+                            console.log(' No result in database, trying localStorage...');
                         }
                     } catch (dbError) {
-                        console.log('⚠️ Database load failed:', dbError);
+                        console.log(' Database load failed:', dbError);
                     }
                 }
 
                 
-                console.log('📱 Loading from localStorage...');
+                console.log(' Loading from localStorage...');
                 const completedTests = JSON.parse(localStorage.getItem('completedTests') || '[]');
-                console.log('📊 All completed tests from localStorage:', completedTests);
+                console.log('All completed tests from localStorage:', completedTests);
                 
                 
                 currentTestResult = completedTests
@@ -220,7 +221,7 @@
                     .sort((a, b) => new Date(b.completedAt) - new Date(a.completedAt))[0];
                 
                 if (currentTestResult) {
-                    console.log('🎯 Found test result in localStorage:', currentTestResult);
+                    console.log(' Found test result in localStorage:', currentTestResult);
                     currentTestResult.source = 'localStorage';
                     
                     
@@ -228,12 +229,12 @@
                     
                     displayTestResult();
                 } else {
-                    console.log('⚠️ No result found, creating sample...');
+                    console.log(' No result found, creating sample...');
                     createSampleResult(testId);
                 }
                 
             } catch (error) {
-                console.error('❌ Error loading test result:', error);
+                console.error(' Error loading test result:', error);
                 showToast('Không thể tải kết quả bài kiểm tra', 'danger');
             }
         }
@@ -244,9 +245,9 @@
                 const testsResponse = await fetch('../json/tests.json');
                 const allTests = await testsResponse.json();
                 testData = allTests.find(t => t._id === testId);
-                console.log('📚 Test data loaded for result details');
+                console.log(' Test data loaded for result details');
             } catch (error) {
-                console.log('⚠️ Could not load test data for details');
+                console.log(' Could not load test data for details');
                 testData = null;
             }
         }
@@ -254,11 +255,11 @@
         
         function displayTestResult() {
             if (!currentTestResult) {
-                console.error('❌ No test result to display');
+                console.error(' No test result to display');
                 return;
             }
 
-            console.log('🎨 Displaying test result:', currentTestResult);
+            console.log(' Displaying test result:', currentTestResult);
 
             
             document.getElementById('testTitle').textContent = currentTestResult.testTitle;
@@ -284,12 +285,12 @@
             const scoreCircle = document.getElementById('scoreCircle');
             scoreCircle.setAttribute('stroke', getScoreCircleColor(currentTestResult.score));
             
-            console.log('✅ Test result displayed successfully');
+            console.log(' Test result displayed successfully');
         }
 
         
         function createSampleResult(testId) {
-            console.log('🎯 Creating sample result for test:', testId);
+            console.log(' Creating sample result for test:', testId);
             
             currentTestResult = {
                 testId: testId,
@@ -304,7 +305,7 @@
                 completedAt: new Date().toISOString()
             };
             
-            console.log('✅ Sample result created:', currentTestResult);
+            console.log(' Sample result created:', currentTestResult);
             displayTestResult();
         }
 

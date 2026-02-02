@@ -260,13 +260,14 @@
             }, 500);
         });
 
-        // Load user profile
+        
         async function loadUserProfile() {
             try {
                 const token = getToken();
                 if (!token) return;
 
-                const response = await fetch('http://localhost:5000/api/auth/profile', {
+                const apiBase = window.API_BASE_URL || window.location.origin + '/api';
+                const response = await fetch(`${apiBase}/auth/profile`, {
                     headers: {
                         'Authorization': `Bearer ${token}`
                     }
@@ -276,18 +277,18 @@
                     const data = await response.json();
                     const user = data.user;
                     
-                    // Update UI
+                   
                     document.getElementById('userName').textContent = user.username || user.fullname || 'Người dùng';
                     document.getElementById('userEmail').textContent = user.email || '';
                     
-                    // Update avatar with fallback
+                   
                     const avatarUrl = user.avatar || '../images/default_avatar.png';
                     
                     const avatarImg = document.getElementById('userAvatar');
                     if (avatarImg) {
                         avatarImg.src = avatarUrl;
                         avatarImg.onerror = function() {
-                            this.onerror = null; // Prevent infinite loop
+                            this.onerror = null; 
                             this.src = '../images/default_avatar.png';
                         };
                     }
@@ -296,22 +297,22 @@
                     if (editAvatarImg) {
                         editAvatarImg.src = avatarUrl;
                         editAvatarImg.onerror = function() {
-                            this.onerror = null; // Prevent infinite loop
+                            this.onerror = null; 
                             this.src = '../images/default_avatar.png';
                         };
                     }
                     
-                    // Update edit form
+                    
                     document.getElementById('editDisplayName').value = user.username || '';
                     document.getElementById('editEmail').value = user.email || '';
                     document.getElementById('editAvatarInput').value = user.avatar || '';
                     
-                    // Update local storage if needed
+                    
                     setUser(user);
                 }
             } catch (error) {
                 console.error('Error loading profile:', error);
-                // Fallback to local storage
+                
                 const user = getUser();
                 if (user) {
                     document.getElementById('userName').textContent = user.username || 'Người dùng';
@@ -320,11 +321,12 @@
             }
         }
 
-        // Load user stats from backend
+        
         async function loadUserStats() {
             try {
                 const token = getToken();
-                const response = await fetch('http://localhost:5000/api/tests/user/stats', {
+                const apiBase = window.API_BASE_URL || window.location.origin + '/api';
+                const response = await fetch(`${apiBase}/tests/user/stats`, {
                     headers: {
                         'Authorization': `Bearer ${token}`
                     }
@@ -334,22 +336,23 @@
                     const stats = await response.json();
                     
                     document.getElementById('testCount').textContent = stats.totalTests || '0';
-                    // Vocabulary count placeholder (can be implemented if vocabulary tracking exists)
+                    
                     document.getElementById('vocabularyCount').textContent = '0'; 
-                    document.getElementById('streakDays').textContent = '0'; // Streak logic requires more backend support
+                    document.getElementById('streakDays').textContent = '0'; 
                 }
             } catch (error) {
                 console.error('Error loading stats:', error);
             }
         }
 
-        // Load recent activities
+        
         async function loadRecentActivities() {
             const container = document.getElementById('recentActivities');
             
             try {
                 const token = getToken();
-                const response = await fetch('http://localhost:5000/api/tests/user/completed?limit=5', {
+                const apiBase = window.API_BASE_URL || window.location.origin + '/api';
+                const response = await fetch(`${apiBase}/tests/user/completed?limit=5`, {
                     headers: {
                         'Authorization': `Bearer ${token}`
                     }
@@ -382,7 +385,7 @@
             }
         }
 
-        // Save profile
+        
         async function saveProfile() {
             const newDisplayName = document.getElementById('editDisplayName').value;
             const newAvatar = document.getElementById('editAvatarInput').value; 
@@ -394,7 +397,8 @@
             
             try {
                 const token = getToken();
-                const response = await fetch('http://localhost:5000/api/auth/profile', {
+                const apiBase = window.API_BASE_URL || window.location.origin + '/api';
+                const response = await fetch(`${apiBase}/auth/profile`, {
                     method: 'PUT',
                     headers: {
                         'Authorization': `Bearer ${token}`,
@@ -409,17 +413,17 @@
                 const data = await response.json();
                 
                 if (response.ok) {
-                    // Update local user data
+                    
                     const user = getUser();
                     user.username = data.user.username;
                     user.avatar = data.user.avatar;
                     setUser(user);
                     
-                    // Update display
-                    loadUserProfile();
-                    updateNavigation(); // Update header avatar immediately
                     
-                    // Close modal
+                    loadUserProfile();
+                    updateNavigation(); 
+                    
+                    
                     const modal = bootstrap.Modal.getInstance(document.getElementById('editProfileModal'));
                     modal.hide();
                     
@@ -433,7 +437,7 @@
             }
         }
 
-        // Handle file upload
+        
         document.getElementById('avatarUpload').addEventListener('change', async function(e) {
             const file = e.target.files[0];
             if (!file) return;
@@ -444,7 +448,8 @@
             try {
                 showToast('Đang tải ảnh lên...', 'info');
                 const token = getToken();
-                const response = await fetch('http://localhost:5000/api/upload/avatar', {
+                const apiBase = window.API_BASE_URL || window.location.origin + '/api';
+                const response = await fetch(`${apiBase}/upload/avatar`, {
                     method: 'POST',
                     headers: {
                         'Authorization': `Bearer ${token}`
@@ -455,8 +460,8 @@
                 const data = await response.json();
 
                 if (response.ok) {
-                    // Update input and preview
-                    const fullUrl = 'http://localhost:5000' + data.url;
+                    
+                    const fullUrl = window.location.origin + data.url;
                     document.getElementById('editAvatarInput').value = fullUrl;
                     document.getElementById('editAvatar').src = fullUrl;
                     showToast('Tải ảnh thành công!', 'success');
@@ -469,7 +474,7 @@
             }
         });
 
-        // Helper date formatter
+        
         function formatDate(dateString) {
             const date = new Date(dateString);
             const now = new Date();
@@ -481,12 +486,12 @@
             return date.toLocaleDateString('vi-VN');
         }
 
-        // Change password
+        
         function changePassword() {
             showToast('Tính năng đổi mật khẩu đang được phát triển', 'info');
         }
 
-        // Tab event handlers
+        
         document.getElementById('progress-tab').addEventListener('click', function() {
             setTimeout(() => {
                 loadProgressContent();
@@ -500,7 +505,7 @@
         });
 
         function loadProgressContent() {
-             // Redirect to progress page for full details
+             
              window.location.href = '../test/progress.html';
         }
 

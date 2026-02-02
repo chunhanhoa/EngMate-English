@@ -292,7 +292,7 @@
         function loginWithGoogle() {
             console.log('🔍 Starting Google OAuth registration...');
             // Redirect to backend Google OAuth endpoint (same as login)
-            window.location.href = 'http://localhost:5000/api/auth/google';
+            window.location.href = window.location.origin + '/api/auth/google';
         }
 
         // Form validation

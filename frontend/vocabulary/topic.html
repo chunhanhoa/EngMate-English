@@ -352,7 +352,8 @@
 
                 
                 console.log('📡 Calling API: /api/vocabulary/topic/' + topicId);
-                const response = await fetch(`http://localhost:5000/api/vocabulary/topic/${topicId}`, {
+                const apiBase = window.API_BASE_URL || window.location.origin + '/api';
+                const response = await fetch(`${apiBase}/vocabulary/topic/${topicId}`, {
                     headers: {
                         'Content-Type': 'application/json'
                     }

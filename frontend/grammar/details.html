@@ -313,7 +313,8 @@
 
                 
                 try {
-                    const response = await fetch(`http://localhost:5000/api/grammar/${grammarId}`);
+                    const apiBase = window.API_BASE_URL || window.location.origin + '/api';
+                    const response = await fetch(`${apiBase}/grammar/${grammarId}`);
                     if (response.ok) {
                         currentGrammar = await response.json();
                         console.log('✅ Grammar loaded from API:', currentGrammar);

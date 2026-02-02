@@ -3,13 +3,14 @@ async function loadGrammarFromJSON() {
     try {
         console.log('=== Loading Grammar Data ===');
         try {
-            const response = await fetch('http://localhost:5000/api/grammar');
+            const apiBase = window.API_BASE_URL || window.location.origin + '/api';
+            const response = await fetch(`${apiBase}/grammar`);
             if (response.ok) {
                 const grammarData = await response.json();
-                console.log(`📊 Total grammar lessons in database: ${grammarData.length}`);
+                console.log(` Total grammar lessons in database: ${grammarData.length}`);
                 allGrammar = grammarData;
                 const categorizedGrammar = categorizeGrammarByLevel(grammarData);
-                console.log('📚 Grammar categorized:', {
+                console.log(' Grammar categorized:', {
                     basic: categorizedGrammar.basic.length,
                     intermediate: categorizedGrammar.intermediate.length,
                     advanced: categorizedGrammar.advanced.length

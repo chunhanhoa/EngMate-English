@@ -224,7 +224,7 @@
             
             setupEventListeners();
             
-            console.log('✅ Test initialized:', {
+            console.log(' Test initialized:', {
                 totalQuestions,
                 userAnswers: userAnswers.length,
                 answeredQuestions: answeredQuestions.size
@@ -322,8 +322,8 @@
                     
                     answeredQuestions.add(questionNum);
                     
-                    console.log(`✅ Câu ${questionNum} đã chọn đáp án ${selectedValue}`);
-                    console.log('📊 Trạng thái:', {
+                    console.log(` Câu ${questionNum} đã chọn đáp án ${selectedValue}`);
+                    console.log(' Trạng thái:', {
                         answeredQuestions: Array.from(answeredQuestions).sort((a,b) => a-b),
                         userAnswers: userAnswers
                     });
@@ -484,7 +484,7 @@
         function submitTest() {
             clearInterval(timerInterval);
             
-            console.log('📝 Submitting test...');
+            console.log(' Submitting test...');
             
             
             let correctCount = 0;
@@ -549,12 +549,12 @@
             let completedTests = JSON.parse(localStorage.getItem('completedTests') || '[]');
             completedTests.push(testResult);
             localStorage.setItem('completedTests', JSON.stringify(completedTests));
-            console.log('💾 Test result backed up to localStorage for user:', currentUser?.username);
+            console.log(' Test result backed up to localStorage for user:', currentUser?.username);
             
             
             submitTestToDatabase(testResult)
                 .then((response) => {
-                    console.log('✅ Test result saved to database:', response);
+                    console.log(' Test result saved to database:', response);
                     showNotification('Đã nộp bài thành công!', 'success');
                     
                     
@@ -563,7 +563,7 @@
                     }, 1500);
                 })
                 .catch((error) => {
-                    console.error('❌ Database save failed:', error);
+                    console.error(' Database save failed:', error);
                     showNotification('Đã lưu bài kiểm tra cục bộ. Sẽ đồng bộ khi có mạng.', 'warning');
                     
                     
@@ -594,14 +594,16 @@
                 
                 const token = getToken();
                 
-                console.log('🚀 Submitting to database:', {
-                    url: 'http://localhost:5000/api/tests/submit',
+                const apiBase = window.API_BASE_URL || window.location.origin + '/api';
+                
+                console.log(' Submitting to database:', {
+                    url: `${apiBase}/tests/submit`,
                     testId: testResult.testId,
                     score: testResult.score,
                     hasToken: !!token
                 });
                 
-                const response = await fetch('http://localhost:5000/api/tests/submit', {
+                const response = await fetch(`${apiBase}/tests/submit`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -617,21 +619,21 @@
                     })
                 });
                 
-                console.log('📡 Response status:', response.status);
+                console.log(' Response status:', response.status);
                 
                 if (!response.ok) {
                     const errorText = await response.text();
-                    console.error('❌ Response error:', errorText);
+                    console.error(' Response error:', errorText);
                     throw new Error(`HTTP ${response.status}: ${response.statusText}`);
                 }
                 
                 const data = await response.json();
-                console.log('✅ Database submission successful:', data);
+                console.log(' Database submission successful:', data);
                 
                 return data;
                 
             } catch (error) {
-                console.error('❌ Database submission error:', error);
+                console.error(' Database submission error:', error);
                 throw error;
             }
         }
@@ -684,9 +686,9 @@
             });
             
             if (missingFunctions.length > 0) {
-                console.warn('⚠️ Missing functions:', missingFunctions);
+                console.warn(' Missing functions:', missingFunctions);
             } else {
-                console.log('✅ All required functions available');
+                console.log(' All required functions available');
             }
         }
         

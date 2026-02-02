@@ -148,7 +148,7 @@
         
         async function loadProgressData() {
             try {
-                console.log('📊 Loading progress data from database...');
+                console.log(' Loading progress data from database...');
 
                 
                 const currentUser = getUser();
@@ -158,7 +158,8 @@
                 let dbCompletedTests = [];
                 try {
                     const token = getToken();
-                    const response = await fetch('http://localhost:5000/api/tests/user/completed', {
+                    const apiBase = window.API_BASE_URL || window.location.origin + '/api';
+                    const response = await fetch(`${apiBase}/tests/user/completed`, {
                         headers: {
                             'Authorization': `Bearer ${token}`,
                             'Content-Type': 'application/json'
@@ -170,7 +171,7 @@
                         dbCompletedTests = data.tests || [];
                     }
                 } catch (dbError) {
-                    console.log('⚠️ Database error:', dbError);
+                    console.log(' Database error:', dbError);
                 }
 
                 
@@ -179,7 +180,7 @@
                     const testsResponse = await fetch('../json/tests.json');
                     allTests = await testsResponse.json();
                 } catch (error) {
-                    console.log('⚠️ Could not load tests data');
+                    console.log(' Could not load tests data');
                 }
 
                 const finalCompletedTests = dbCompletedTests.length > 0 ?
@@ -188,7 +189,7 @@
                 calculateAndDisplayProgress(allTests, finalCompletedTests);
 
             } catch (error) {
-                console.error('❌ Error loading progress data:', error);
+                console.error(' Error loading progress data:', error);
                 showToast('Không thể tải dữ liệu tiến trình', 'danger');
                 showEmptyProgressState();
             }

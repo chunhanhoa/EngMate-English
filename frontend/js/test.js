@@ -11,13 +11,15 @@ async function loadTestsFromAPI() {
         console.log('=== Loading Tests from API ===');
         showLoading(document.getElementById('testContainer'));
         try {
-            const response = await fetch('http://localhost:5000/api/tests');
+            const apiBase = window.API_BASE_URL || window.location.origin + '/api';
+            const response = await fetch(`${apiBase}/tests`);
             if (response.ok) {
                 const testsData = await response.json();
                 console.log(` Total tests in database: ${testsData.length}`);
                 if (isAuthenticated()) {
                     try {
-                        const completedResponse = await fetch('http://localhost:5000/api/tests/user/completed');
+                        const apiBase = window.API_BASE_URL || window.location.origin + '/api';
+                        const completedResponse = await fetch(`${apiBase}/tests/user/completed`);
                         if (completedResponse.ok) {
                             completedTests = await completedResponse.json();
                             console.log(` User completed tests: ${completedTests.length}`);

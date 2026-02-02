@@ -8,10 +8,10 @@ const fs = require('fs');
 const passport = require('./config/passport');
 const connectDB = require('./config/db');
 
-console.log(`🆔 Server Process ID: ${process.pid}`);
+console.log(` Server Process ID: ${process.pid}`);
 
 const cleanup = () => {
-  console.log('👋 Shutting down');
+  console.log(' Shutting down');
 };
 
 process.on('SIGINT', () => { cleanup(); process.exit(0); });
@@ -20,7 +20,12 @@ process.on('SIGTERM', () => { cleanup(); process.exit(0); });
 const app = express();
 
 app.use(cors({
-  origin: ['http://localhost:3000', 'http://localhost:5000', 'http://127.0.0.1:5500'],
+  origin: [
+    'http://localhost:3000', 
+    'http://localhost:5000', 
+    'http://127.0.0.1:5500',
+    'https://engmate-english.onrender.com'
+  ],
   credentials: true,
   maxAge: 86400,
   preflightContinue: false,

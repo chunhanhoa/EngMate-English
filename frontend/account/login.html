@@ -187,10 +187,10 @@
 
         
         function loginWithGoogle() {
-            console.log('🔍 Starting Google OAuth login...');
+            console.log('Starting Google OAuth login...');
 
             
-            window.location.href = 'http://localhost:5000/api/auth/google';
+            window.location.href = window.location.origin + '/api/auth/google';
         }
 
         
