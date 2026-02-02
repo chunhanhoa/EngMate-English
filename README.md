@@ -1,4 +1,4 @@
-# EngMate – Nền tảng học Tiếng Anh thông minh
+# EngMate – Website học Tiếng Anh
 
 Chờ xíu xiu cho trang load nha | Bạn có thể truy cập dự án tại đây nè: [EngMate](https://engmate-english.onrender.com)
 
