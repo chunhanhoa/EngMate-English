@@ -1,0 +1,17 @@
+{
+  "app": {
+    "name": "EngMate",
+    "version": "1.0.0",
+    "language": "vi-VN"
+  },
+  "learning": {
+    "levels": ["A1", "A2", "B1", "B2"],
+    "pointsPerExercise": 10,
+    "pointsPerTest": 50
+  },
+  "performance": {
+    "maxConnections": 5,
+    "cacheEnabled": false,
+    "compressionEnabled": false
+  }
+}

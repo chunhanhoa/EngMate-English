@@ -1,0 +1,33 @@
+{
+  "name": "engmate-backend",
+  "version": "1.0.0",
+  "description": "EngMate Backend API",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev": "nodemon --max-old-space-size=400 backend/server.js",
+    "prod": "set NODE_ENV=production && node backend/server.js",
+    "stop": "if exist backend\\server.pid (set /p PID=<backend\\server.pid && taskkill /F /PID !PID! & del backend\\server.pid)",
+    "cleanup": "if exist backend\\server.pid del backend\\server.pid",
+    "status": "if exist backend\\server.pid (echo Server is running) else (echo Server is stopped)"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "express-session": "^1.18.2",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^7.5.0",
+    "multer": "^2.0.2",
+    "passport": "^0.6.0",
+    "passport-google-oauth20": "^2.0.0",
+    "passport-jwt": "^4.0.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}

@@ -1,0 +1,764 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Làm bài kiểm tra - EngMate</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="../css/style.css" rel="stylesheet">
+</head>
+<body>
+    
+    
+    <div class="container-fluid py-4" style="padding-top: 100px;">
+        <div class="row">
+            <div class="col-lg-9">
+                
+                <div class="card mb-4 shadow-sm">
+                    <div class="card-body">
+                        <h1 class="h3" id="testTitle">Đang tải bài kiểm tra...</h1>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="badge bg-primary me-2" id="testLevel">A1</span>
+                                <span class="badge bg-info" id="testCategory">Grammar</span>
+                            </div>
+                            <div id="test-timer" class="h5 mb-0">
+                                <i class="fas fa-clock me-2"></i>
+                                <span id="time-remaining">15:00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                
+                <div class="card shadow-sm">
+                    <div class="card-body p-4">
+                        <div id="test-progress" class="mb-4">
+                            <div class="progress" style="height: 10px;">
+                                <div id="progress-bar" class="progress-bar" role="progressbar" 
+                                     style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                            </div>
+                            <div class="d-flex justify-content-between mt-1">
+                                <small id="progress-text">Câu 1/10</small>
+                                <small id="progress-percentage">0%</small>
+                            </div>
+                        </div>
+
+                        <form id="test-form">
+                            <div id="questionsContainer">
+                                <div class="text-center py-5">
+                                    <div class="spinner-border text-primary" role="status">
+                                        <span class="visually-hidden">Đang tải...</span>
+                                    </div>
+                                    <p class="mt-2">Đang tải câu hỏi...</p>
+                                </div>
+                            </div>
+                            
+                            <div class="d-flex justify-content-between mt-4">
+                                <button type="button" id="prevBtn" class="btn btn-outline-secondary" disabled>
+                                    <i class="fas fa-arrow-left me-2"></i>Câu trước
+                                </button>
+                                <button type="button" id="nextBtn" class="btn btn-primary">
+                                    Câu tiếp theo <i class="fas fa-arrow-right ms-2"></i>
+                                </button>
+                                <button type="button" id="submitBtn" class="btn btn-success d-none">
+                                    <i class="fas fa-check me-2"></i>Nộp bài
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-3">
+                
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Danh sách câu hỏi</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="question-navigation-grid" id="questionNavigation">
+                            
+                        </div>
+                        
+                        <div class="mt-3">
+                            <div class="d-flex align-items-center mb-2">
+                                <div class="badge bg-success me-2"> </div>
+                                <small>Đã trả lời</small>
+                            </div>
+                            <div class="d-flex align-items-center mb-2">
+                                <div class="badge bg-primary me-2"> </div>
+                                <small>Câu hiện tại</small>
+                            </div>
+                            <div class="d-flex align-items-center">
+                                <div class="badge bg-outline-secondary me-2"> </div>
+                                <small>Chưa trả lời</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <button id="finalSubmitBtn" class="btn btn-danger w-100 mb-3">
+                            <i class="fas fa-check-circle me-2"></i>Nộp bài kiểm tra
+                        </button>
+                        <div class="text-center">
+                            <small class="text-muted">Đã trả lời: <span id="answeredCount">0</span>/<span id="totalCount">0</span></small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+    <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1080">
+        <div id="notification-toast" class="toast align-items-center text-white bg-danger border-0" 
+             role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    <span id="notification-message">Thông báo</span>
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" 
+                        data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/main.js"></script>
+    <script src="../js/layout-loader.js"></script>
+    
+    <script>
+        
+        let testData = null;
+        let currentQuestion = 1;
+        let totalQuestions = 0;
+        let timeLeft = 0;
+        let answeredQuestions = new Set(); 
+        let timerInterval = null;
+        let userAnswers = []; 
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.title = 'Làm bài kiểm tra - EngMate';
+            
+            
+            if (!isAuthenticated()) {
+                showNotification('Vui lòng đăng nhập để làm bài kiểm tra', 'warning');
+                setTimeout(() => {
+                    window.location.href = '../home/index.html';
+                }, 2000);
+                return;
+            }
+            
+            setTimeout(() => {
+                loadTestForTaking();
+            }, 500);
+        });
+
+        
+        async function loadTestForTaking() {
+            try {
+                const urlParams = new URLSearchParams(window.location.search);
+                const testId = urlParams.get('id');
+                
+                if (!testId) {
+                    showNotification('Không tìm thấy ID bài kiểm tra', 'danger');
+                    return;
+                }
+
+                
+                const response = await fetch('../json/tests.json');
+                const allTests = await response.json();
+                
+                testData = allTests.find(test => test._id === testId);
+                
+                if (!testData) {
+                    showNotification('Không tìm thấy bài kiểm tra', 'danger');
+                    return;
+                }
+
+                
+                initializeTest();
+                
+            } catch (error) {
+                console.error('Error loading test:', error);
+                showNotification('Không thể tải bài kiểm tra', 'danger');
+            }
+        }
+
+        
+        function initializeTest() {
+            
+            document.getElementById('testTitle').textContent = testData.title;
+            document.getElementById('testLevel').textContent = testData.level;
+            document.getElementById('testCategory').textContent = testData.category;
+            
+            
+            totalQuestions = testData.questions.length;
+            timeLeft = (testData.duration || 15) * 60;
+            
+            
+            userAnswers = new Array(totalQuestions).fill(-1);
+            
+            
+            answeredQuestions = new Set();
+            
+            
+            document.getElementById('totalCount').textContent = totalQuestions;
+            document.getElementById('answeredCount').textContent = 0;
+            
+            
+            generateQuestionNavigation();
+            
+            
+            showQuestion(1);
+            
+            
+            startTimer();
+            
+            
+            setupEventListeners();
+            
+            console.log('✅ Test initialized:', {
+                totalQuestions,
+                userAnswers: userAnswers.length,
+                answeredQuestions: answeredQuestions.size
+            });
+        }
+
+        
+        function generateQuestionNavigation() {
+            const container = document.getElementById('questionNavigation');
+            
+            let navigationHTML = '';
+            
+            for (let i = 1; i <= totalQuestions; i++) {
+                navigationHTML += `
+                    <button type="button" class="btn btn-outline-secondary question-nav-btn me-1 mb-2" 
+                            data-question="${i}" onclick="showQuestion(${i})">${i}</button>
+                `;
+            }
+            
+            container.innerHTML = navigationHTML;
+        }
+
+        
+        function showQuestion(questionNum) {
+            const question = testData.questions[questionNum - 1];
+            const questionText = question.questionText || question.question || 'Câu hỏi';
+            const options = question.options || [];
+            
+            
+            document.getElementById('questionsContainer').innerHTML = `
+                <div class="test-question">
+                    <div class="question-container p-4 mb-4 bg-light rounded">
+                        <h5 class="card-title mb-4 fw-bold">Câu ${questionNum}: ${questionText}</h5>
+                        
+                        <div class="test-options">
+                            ${options.map((option, index) => `
+                                <div class="form-check test-option mb-3 p-3 border rounded hover-option">
+                                    <input class="form-check-input" type="radio" 
+                                           name="question-${questionNum}" id="q${questionNum}-option${index}" 
+                                           value="${index}" ${userAnswers[questionNum - 1] === index ? 'checked' : ''}>
+                                    <label class="form-check-label w-100 ms-2" for="q${questionNum}-option${index}">
+                                        ${String.fromCharCode(65 + index)}. ${option}
+                                    </label>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            
+            document.getElementById('prevBtn').disabled = questionNum === 1;
+            
+            if (questionNum === totalQuestions) {
+                document.getElementById('nextBtn').classList.add('d-none');
+                document.getElementById('submitBtn').classList.remove('d-none');
+            } else {
+                document.getElementById('nextBtn').classList.remove('d-none');
+                document.getElementById('submitBtn').classList.add('d-none');
+            }
+            
+            
+            updateProgress(questionNum);
+            
+            
+            updateQuestionNavigation(questionNum);
+            
+            currentQuestion = questionNum;
+            
+            
+            addOptionEventListeners(questionNum);
+        }
+
+        
+        function addOptionEventListeners(questionNum) {
+            
+            document.querySelectorAll('.test-option').forEach(option => {
+                option.addEventListener('click', function(e) {
+                    if (e.target.type !== 'radio') {
+                        const radioInput = this.querySelector('input[type="radio"]');
+                        radioInput.checked = true;
+                        radioInput.dispatchEvent(new Event('change'));
+                    }
+                });
+            });
+            
+            
+            document.querySelectorAll(`input[name="question-${questionNum}"]`).forEach(input => {
+                input.addEventListener('change', function() {
+                    const selectedValue = parseInt(this.value);
+                    
+                    
+                    userAnswers[questionNum - 1] = selectedValue;
+                    
+                    
+                    answeredQuestions.add(questionNum);
+                    
+                    console.log(`✅ Câu ${questionNum} đã chọn đáp án ${selectedValue}`);
+                    console.log('📊 Trạng thái:', {
+                        answeredQuestions: Array.from(answeredQuestions).sort((a,b) => a-b),
+                        userAnswers: userAnswers
+                    });
+                    
+                    
+                    const navBtn = document.querySelector(`[data-question="${questionNum}"]`);
+                    if (navBtn) {
+                        navBtn.classList.remove('btn-outline-secondary');
+                        navBtn.classList.add('btn-success');
+                    }
+                    
+                    
+                    updateAnsweredCount();
+                });
+            });
+        }
+
+        
+        function updateProgress(questionNum) {
+            const progressPercentage = (questionNum / totalQuestions) * 100;
+            document.getElementById('progress-bar').style.width = progressPercentage + '%';
+            document.getElementById('progress-text').textContent = `Câu ${questionNum}/${totalQuestions}`;
+            document.getElementById('progress-percentage').textContent = Math.round(progressPercentage) + '%';
+        }
+
+        
+        function updateQuestionNavigation(questionNum) {
+            
+            document.querySelectorAll('.question-nav-btn').forEach(btn => {
+                const btnQuestionNum = parseInt(btn.getAttribute('data-question'));
+                
+                
+                btn.classList.remove('btn-primary');
+                
+                
+                if (!answeredQuestions.has(btnQuestionNum)) {
+                    
+                    if (!btn.classList.contains('btn-success')) {
+                        btn.classList.remove('btn-success');
+                        btn.classList.add('btn-outline-secondary');
+                    }
+                }
+            });
+            
+            
+            const currentBtn = document.querySelector(`[data-question="${questionNum}"]`);
+            if (currentBtn) {
+                
+                if (answeredQuestions.has(questionNum)) {
+                    currentBtn.classList.remove('btn-outline-secondary');
+                    currentBtn.classList.add('btn-success');
+                    currentBtn.style.border = '2px solid #0d6efd';
+                    currentBtn.style.boxShadow = '0 0 0 0.2rem rgba(13,110,253,.25)';
+                } else {
+                    
+                    currentBtn.classList.remove('btn-outline-secondary', 'btn-success');
+                    currentBtn.classList.add('btn-primary');
+                }
+            }
+            
+            
+            document.querySelectorAll('.question-nav-btn').forEach(btn => {
+                const btnQuestionNum = parseInt(btn.getAttribute('data-question'));
+                if (btnQuestionNum !== questionNum) {
+                    btn.style.border = '';
+                    btn.style.boxShadow = '';
+                }
+            });
+        }
+
+        
+        function updateAnsweredCount() {
+            document.getElementById('answeredCount').textContent = answeredQuestions.size;
+        }
+
+        
+        function startTimer() {
+            updateTimerDisplay();
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    showNotification('Hết thời gian! Bài kiểm tra sẽ được nộp tự động.', 'warning');
+                    setTimeout(submitTest, 2000);
+                }
+            }, 1000);
+        }
+
+        
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            
+            document.getElementById('time-remaining').textContent = 
+                `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+                
+            
+            const timerElement = document.getElementById('time-remaining');
+            if (timeLeft <= 300) { 
+                timerElement.parentElement.className = 'h5 mb-0 text-danger';
+            } else if (timeLeft <= 600) { 
+                timerElement.parentElement.className = 'h5 mb-0 text-warning';
+            }
+        }
+
+        
+        function setupEventListeners() {
+            document.getElementById('prevBtn').addEventListener('click', () => {
+                if (currentQuestion > 1) {
+                    showQuestion(currentQuestion - 1);
+                }
+            });
+            
+            document.getElementById('nextBtn').addEventListener('click', () => {
+                if (currentQuestion < totalQuestions) {
+                    showQuestion(currentQuestion + 1);
+                }
+            });
+            
+            document.getElementById('submitBtn').addEventListener('click', () => {
+                if (confirm('Bạn có chắc muốn nộp bài?')) {
+                    submitTest();
+                }
+            });
+            
+            document.getElementById('finalSubmitBtn').addEventListener('click', () => {
+                
+                if (answeredQuestions.size < totalQuestions) {
+                    showNotification('Vui lòng trả lời tất cả các câu hỏi.');
+                    
+                    
+                    for (let i = 1; i <= totalQuestions; i++) {
+                        if (!answeredQuestions.has(i)) {
+                            showQuestion(i);
+                            break;
+                        }
+                    }
+                    return;
+                }
+                
+                if (confirm('Bạn có chắc muốn nộp bài?')) {
+                    submitTest();
+                }
+            });
+        }
+
+        
+        function formatTime(seconds) {
+            const minutes = Math.floor(seconds / 60);
+            const remainingSeconds = seconds % 60;
+            return `${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
+        }
+
+        
+        function submitTest() {
+            clearInterval(timerInterval);
+            
+            console.log('📝 Submitting test...');
+            
+            
+            let correctCount = 0;
+            
+            userAnswers.forEach((answer, index) => {
+                const question = testData.questions[index];
+                if (answer === question.correctAnswer) {
+                    correctCount++;
+                }
+            });
+            
+            const score = Math.round((correctCount / totalQuestions) * 100);
+            const timeUsed = (testData.duration * 60) - timeLeft;
+            const timeTaken = formatTime(timeUsed);
+            
+            
+            const currentUser = getUser();
+            
+            console.log('📊 Test results for user:', currentUser?.username || 'anonymous', {
+                testId: testData._id,
+                score: score,
+                correctCount: correctCount,
+                totalQuestions: totalQuestions,
+                timeTaken: timeTaken
+            });
+            
+            
+            const finalSubmitBtn = document.getElementById('finalSubmitBtn');
+            const submitBtn = document.getElementById('submitBtn');
+            
+            if (finalSubmitBtn) {
+                finalSubmitBtn.disabled = true;
+                finalSubmitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Đang nộp bài...';
+            }
+            
+            if (submitBtn && !submitBtn.classList.contains('d-none')) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Đang nộp bài...';
+            }
+            
+            
+            const testResult = {
+                testId: testData._id,
+                testTitle: testData.title,
+                testCategory: testData.category,
+                testLevel: testData.level,
+                score: score,
+                correctCount: correctCount,
+                totalQuestions: totalQuestions,
+                timeTaken: timeTaken,
+                userAnswers: userAnswers,
+                completedAt: new Date().toISOString(),
+                imageUrl: testData.imageUrl || '',
+                
+                userId: currentUser?.id,
+                userEmail: currentUser?.email,
+                userName: currentUser?.username,
+                createdBy: currentUser?.username || currentUser?.email || 'anonymous'
+            };
+            
+            
+            let completedTests = JSON.parse(localStorage.getItem('completedTests') || '[]');
+            completedTests.push(testResult);
+            localStorage.setItem('completedTests', JSON.stringify(completedTests));
+            console.log('💾 Test result backed up to localStorage for user:', currentUser?.username);
+            
+            
+            submitTestToDatabase(testResult)
+                .then((response) => {
+                    console.log('✅ Test result saved to database:', response);
+                    showNotification('Đã nộp bài thành công!', 'success');
+                    
+                    
+                    setTimeout(() => {
+                        window.location.href = `result.html?testId=${testData._id}`;
+                    }, 1500);
+                })
+                .catch((error) => {
+                    console.error('❌ Database save failed:', error);
+                    showNotification('Đã lưu bài kiểm tra cục bộ. Sẽ đồng bộ khi có mạng.', 'warning');
+                    
+                    
+                    setTimeout(() => {
+                        window.location.href = `result.html?testId=${testData._id}`;
+                    }, 1500);
+                })
+                .finally(() => {
+                    
+                    if (finalSubmitBtn) {
+                        finalSubmitBtn.disabled = false;
+                        finalSubmitBtn.innerHTML = '<i class="fas fa-check-circle me-2"></i>Nộp bài kiểm tra';
+                    }
+                    
+                    if (submitBtn) {
+                        submitBtn.disabled = false;
+                        submitBtn.innerHTML = '<i class="fas fa-check me-2"></i>Nộp bài';
+                    }
+                });
+        }
+
+        
+        async function submitTestToDatabase(testResult) {
+            try {
+                if (!isAuthenticated()) {
+                    throw new Error('User not authenticated');
+                }
+                
+                const token = getToken();
+                
+                console.log('🚀 Submitting to database:', {
+                    url: 'http://localhost:5000/api/tests/submit',
+                    testId: testResult.testId,
+                    score: testResult.score,
+                    hasToken: !!token
+                });
+                
+                const response = await fetch('http://localhost:5000/api/tests/submit', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        testId: testResult.testId,
+                        userAnswers: testResult.userAnswers,
+                        score: testResult.score,
+                        correctCount: testResult.correctCount,
+                        timeUsed: (testData.duration * 60) - timeLeft,
+                        timeTaken: testResult.timeTaken
+                    })
+                });
+                
+                console.log('📡 Response status:', response.status);
+                
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error('❌ Response error:', errorText);
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                console.log('✅ Database submission successful:', data);
+                
+                return data;
+                
+            } catch (error) {
+                console.error('❌ Database submission error:', error);
+                throw error;
+            }
+        }
+
+        
+        function showNotification(message, type = 'danger') {
+            const notificationMessage = document.getElementById('notification-message');
+            const notificationToast = document.getElementById('notification-toast');
+            
+            if (notificationMessage) {
+                notificationMessage.textContent = message;
+            }
+            
+            if (notificationToast) {
+                
+                notificationToast.classList.remove('bg-danger', 'bg-success', 'bg-warning', 'bg-info');
+                notificationToast.classList.add(`bg-${type}`);
+                
+                
+                if (typeof bootstrap !== 'undefined') {
+                    const toastInstance = new bootstrap.Toast(notificationToast, { 
+                        delay: type === 'success' ? 3000 : 5000 
+                    });
+                    toastInstance.show();
+                }
+            } else {
+                
+                alert(message);
+            }
+        }
+
+        
+        window.addEventListener('beforeunload', function(e) {
+            if (timerInterval) {
+                e.preventDefault();
+                e.returnValue = 'Bạn đang làm bài kiểm tra. Bạn có chắc muốn rời khỏi trang?';
+                return e.returnValue;
+            }
+        });
+
+        
+        function checkRequiredFunctions() {
+            const requiredFunctions = ['formatTime', 'submitTestToDatabase', 'showNotification', 'isAuthenticated', 'getToken'];
+            const missingFunctions = [];
+            
+            requiredFunctions.forEach(func => {
+                if (typeof window[func] !== 'function') {
+                    missingFunctions.push(func);
+                }
+            });
+            
+            if (missingFunctions.length > 0) {
+                console.warn('⚠️ Missing functions:', missingFunctions);
+            } else {
+                console.log('✅ All required functions available');
+            }
+        }
+        
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                checkRequiredFunctions();
+            }, 1000);
+        });
+    </script>
+
+    <style>
+        .test-option {
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-color: #dee2e6 !important;
+        }
+        
+        .test-option:hover {
+            background-color: rgba(13, 110, 253, 0.1);
+            border-color: #b8daff !important;
+            transform: translateY(-2px);
+        }
+        
+        .test-option .form-check-input:checked ~ .form-check-label {
+            font-weight: 500;
+            color: #0d6efd;
+        }
+        
+        .question-container {
+            border-left: 4px solid #0d6efd;
+            box-shadow: 0 .125rem .25rem rgba(0,0,0,.075);
+            background-color: #f8f9fa !important;
+        }
+        
+        .form-check-input {
+            width: 1.2em;
+            height: 1.2em;
+            margin-top: 0.25em;
+        }
+        
+        .form-check-label {
+            cursor: pointer;
+            padding: 4px 0;
+            font-size: 1.05rem;
+        }
+        
+        .card-title {
+            color: #0d6efd;
+            border-bottom: 1px solid #dee2e6;
+            padding-bottom: 0.75rem;
+        }
+        
+        .question-nav-btn {
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            font-weight: 500;
+        }
+        
+        .question-navigation-grid {
+            display: flex;
+            flex-wrap: wrap;
+        }
+        
+        @media (max-width: 768px) {
+            .container-fluid {
+                padding-left: 15px;
+                padding-right: 15px;
+            }
+        }
+    </style>
+</body>
+</html>
+

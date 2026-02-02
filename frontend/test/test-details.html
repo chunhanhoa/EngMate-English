@@ -1,0 +1,245 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chi tiết bài kiểm tra - EngMate</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="../css/style.css" rel="stylesheet">
+</head>
+<body>
+    
+    
+    <div class="container py-5" style="padding-top: 100px;">
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                
+                <nav aria-label="breadcrumb" class="mb-4">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="../home/index.html">Trang chủ</a></li>
+                        <li class="breadcrumb-item"><a href="test.html">Bài kiểm tra</a></li>
+                        <li class="breadcrumb-item active" aria-current="page" id="testBreadcrumb">Chi tiết bài kiểm tra</li>
+                    </ol>
+                </nav>
+
+                
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-light">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge bg-primary" id="testLevel">A1</span>
+                            <span class="badge bg-info" id="testCategory">Grammar</span>
+                        </div>
+                    </div>
+                    <div class="card-body p-4">
+                        <h1 class="card-title mb-3" id="testTitle">Đang tải...</h1>
+                        <p class="text-muted mb-4" id="testDescription">Đang tải mô tả...</p>
+                        
+                        <hr>
+                        
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <strong><i class="fas fa-clock me-2"></i>Thời gian:</strong> 
+                                    <span id="testDuration">15</span> phút
+                                </div>
+                                <div>
+                                    <strong><i class="fas fa-question-circle me-2"></i>Số câu hỏi:</strong> 
+                                    <span id="questionCount">10</span> câu
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <strong><i class="fas fa-tag me-2"></i>Danh mục:</strong> 
+                                    <span id="categoryDisplay">Grammar</span>
+                                </div>
+                                <div>
+                                    <strong><i class="fas fa-bar-chart me-2"></i>Trình độ:</strong> 
+                                    <span id="levelDisplay">A1</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="alert alert-info">
+                            <h5><i class="fas fa-info-circle me-2"></i>Hướng dẫn</h5>
+                            <ul class="mb-0">
+                                <li>Đọc kỹ từng câu hỏi và các phương án trả lời.</li>
+                                <li>Chọn đáp án đúng nhất cho mỗi câu hỏi.</li>
+                                <li>Bạn có thể chuyển đổi giữa các câu hỏi trong quá trình làm bài.</li>
+                                <li>Nhớ kiểm tra lại bài làm trước khi nộp.</li>
+                                <li>Kết quả sẽ hiển thị ngay sau khi nộp bài.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="card-footer bg-white p-4">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <a href="test.html" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Quay lại
+                            </a>
+                            <button class="btn btn-primary" id="startTestBtn" onclick="startTestFromDetails()">
+                                <i class="fas fa-play me-2"></i>Bắt đầu làm bài
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <h5 class="mb-4">Ví dụ câu hỏi</h5>
+                        
+                        <div id="sampleQuestionContainer">
+                            <div class="text-center py-4">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="visually-hidden">Đang tải...</span>
+                                </div>
+                                <p class="mt-2">Đang tải câu hỏi mẫu...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/main.js"></script>
+    <script src="../js/layout-loader.js"></script>
+    <script src="../js/test.js"></script>
+    
+    <script>
+        let currentTestDetails = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.title = 'Chi tiết bài kiểm tra - EngMate';
+            
+            setTimeout(() => {
+                loadTestDetails();
+            }, 500);
+        });
+
+        
+        async function loadTestDetails() {
+            try {
+                const urlParams = new URLSearchParams(window.location.search);
+                const testId = urlParams.get('id');
+                
+                if (!testId) {
+                    showToast('Không tìm thấy ID bài kiểm tra', 'error');
+                    return;
+                }
+
+                
+                const response = await fetch('../json/tests.json');
+                const allTests = await response.json();
+                
+                currentTestDetails = allTests.find(test => test._id === testId);
+                
+                if (!currentTestDetails) {
+                    showToast('Không tìm thấy bài kiểm tra', 'error');
+                    return;
+                }
+
+                
+                displayTestDetails(currentTestDetails);
+                displaySampleQuestion(currentTestDetails);
+                
+            } catch (error) {
+                console.error('Error loading test details:', error);
+                showToast('Không thể tải chi tiết bài kiểm tra', 'danger');
+            }
+        }
+
+        
+        function displayTestDetails(test) {
+            document.getElementById('testTitle').textContent = test.title;
+            document.getElementById('testDescription').textContent = test.description;
+            document.getElementById('testLevel').textContent = test.level;
+            document.getElementById('testCategory').textContent = test.category;
+            document.getElementById('testDuration').textContent = test.duration;
+            document.getElementById('questionCount').textContent = test.questions?.length || 0;
+            document.getElementById('categoryDisplay').textContent = test.category;
+            document.getElementById('levelDisplay').textContent = test.level;
+            document.getElementById('testBreadcrumb').textContent = test.title;
+        }
+
+        
+        function displaySampleQuestion(test) {
+            const container = document.getElementById('sampleQuestionContainer');
+            
+            if (!test.questions || test.questions.length === 0) {
+                container.innerHTML = `
+                    <div class="alert alert-warning">
+                        <p class="mb-0">Không có câu hỏi mẫu nào cho bài kiểm tra này.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const sampleQuestion = test.questions[0];
+            const questionText = sampleQuestion.questionText || sampleQuestion.question || 'Câu hỏi mẫu';
+            const options = sampleQuestion.options || [];
+
+            container.innerHTML = `
+                <div class="sample-question p-3 bg-light rounded">
+                    <h6 class="fw-bold mb-3">${questionText}</h6>
+                    <div class="options mt-3">
+                        ${options.map((option, index) => `
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="radio" disabled>
+                                <label class="form-check-label">
+                                    ${String.fromCharCode(65 + index)}. ${option}
+                                </label>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+                <div class="text-center mt-3">
+                    <p class="text-muted small">Đây chỉ là ví dụ. Bài kiểm tra thực tế có ${test.questions.length} câu hỏi.</p>
+                </div>
+            `;
+        }
+
+        
+        function startTestFromDetails() {
+            if (!currentTestDetails) {
+                showToast('Không có thông tin bài kiểm tra', 'error');
+                return;
+            }
+
+            if (!isAuthenticated()) {
+                showToast('Vui lòng đăng nhập để làm bài kiểm tra', 'warning');
+                return;
+            }
+
+            
+            window.location.href = `test-take.html?id=${currentTestDetails._id}`;
+        }
+    </script>
+
+    <style>
+        .sample-question {
+            border-left: 4px solid #0d6efd;
+            background-color: #f8f9fa !important;
+        }
+        
+        .form-check-input:disabled {
+            opacity: 0.5;
+        }
+        
+        .form-check-label {
+            font-size: 1.05rem;
+            cursor: default;
+        }
+        
+        .card-title {
+            color: #0d6efd;
+            border-bottom: 1px solid #dee2e6;
+            padding-bottom: 0.75rem;
+        }
+    </style>
+</body>
+</html>
+

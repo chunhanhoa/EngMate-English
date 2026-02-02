@@ -1,0 +1,182 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản trị hệ thống - EngMate</title>
+    
+    <style>
+        .stats-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .stats-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .icon-circle {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+    </style>
+</head>
+
+<body>
+    
+
+    <div class="container mt-5 pt-5 translatable-content">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 class="fw-bold text-primary"><i class="fas fa-chart-line me-2"></i>Thống kê hệ thống</h1>
+                <p class="text-muted">Tổng quan về hoạt động của EngMate</p>
+            </div>
+            <button class="btn btn-primary" onclick="window.location.reload()">
+                <i class="fas fa-sync-alt me-2"></i>Làm mới
+            </button>
+        </div>
+
+        
+        <div class="row g-4 mb-5">
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm stats-card">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <h6 class="text-muted mb-2 text-uppercase font-size-sm fw-bold">Tổng số người dùng</h6>
+                                <h3 class="fw-bold mb-0 text-primary" id="stat-users">1,234</h3>
+                            </div>
+                            <div class="icon-circle bg-primary bg-opacity-10 text-primary">
+                                <i class="fas fa-users"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm stats-card">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <h6 class="text-muted mb-2 text-uppercase font-size-sm fw-bold">Hoạt động hôm nay</h6>
+                                <h3 class="fw-bold mb-0 text-success" id="stat-active">156</h3>
+                            </div>
+                            <div class="icon-circle bg-success bg-opacity-10 text-success">
+                                <i class="fas fa-user-check"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm stats-card">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <h6 class="text-muted mb-2 text-uppercase font-size-sm fw-bold">Từ vựng đã thêm</h6>
+                                <h3 class="fw-bold mb-0 text-info" id="stat-vocab">850</h3>
+                            </div>
+                            <div class="icon-circle bg-info bg-opacity-10 text-info">
+                                <i class="fas fa-book"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm stats-card">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <h6 class="text-muted mb-2 text-uppercase font-size-sm fw-bold">Bài kiểm tra</h6>
+                                <h3 class="fw-bold mb-0 text-warning" id="stat-tests">432</h3>
+                            </div>
+                            <div class="icon-circle bg-warning bg-opacity-10 text-warning">
+                                <i class="fas fa-tasks"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-white py-3">
+                        <h5 class="card-title mb-0 fw-bold">Biểu đồ tăng trưởng người dùng</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex align-items-center justify-content-center h-100 text-muted"
+                            style="min-height: 300px; background: #f8f9fa; border-radius: 10px;">
+                            <div class="text-center">
+                                <i class="fas fa-chart-area fa-3x mb-3"></i>
+                                <p>Biểu đồ đang được cập nhật...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-white py-3">
+                        <h5 class="card-title mb-0 fw-bold">Phân bố theo vai trò</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item d-flex justify-content-between align-items-center py-3">
+                                <div>
+                                    <i class="fas fa-user-shield text-danger me-2"></i> Admin
+                                </div>
+                                <span class="badge bg-danger rounded-pill">3</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center py-3">
+                                <div>
+                                    <i class="fas fa-crown text-warning me-2"></i> Premium
+                                </div>
+                                <span class="badge bg-warning rounded-pill">45</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center py-3">
+                                <div>
+                                    <i class="fas fa-user text-primary me-2"></i> Student
+                                </div>
+                                <span class="badge bg-primary rounded-pill">1,186</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/layout-loader.js"></script>
+    
+
+    <script>
+  
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            setTimeout(() => {
+                const user = window.getUser ? window.getUser() : null;
+                if (!user || user.role !== 'admin') {
+                    
+                    window.location.href = '../home/index.html';
+                }
+            }, 500);
+        });
+    </script>
+</body>
+
+</html>

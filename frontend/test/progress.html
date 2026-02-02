@@ -1,0 +1,466 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tiến trình học tập - EngMate</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <script>
+        
+        const token = localStorage.getItem('token');
+        if (!token) {
+            window.location.href = '../account/login.html?redirect=../test/progress.html';
+        }
+    </script>
+</head>
+
+<body>
+    
+
+    <div class="container mt-5" style="padding-top: 100px;">
+        
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="../home/index.html">Trang chủ</a></li>
+                        <li class="breadcrumb-item"><a href="../test/test.html">Bài kiểm tra</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Tiến trình học tập</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+
+        
+        <div class="row mb-4">
+            <div class="col-12">
+                <h1 class="fw-bold text-primary">Tiến trình học tập của bạn</h1>
+                <p class="text-muted">Theo dõi quá trình học tập và xem tiến độ của bạn qua các bài kiểm tra</p>
+            </div>
+        </div>
+
+        
+        <div class="row mb-4">
+            <div class="col-md-4 mb-4 mb-md-0">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body text-center d-flex flex-column justify-content-center">
+                        <h5 class="card-title fw-bold mb-4 text-primary">Tiến trình tổng quan</h5>
+                        <div class="progress-circle position-relative mx-auto mb-3"
+                            style="width: 160px; height: 160px;">
+                            <svg class="circular-chart" viewBox="0 0 36 36">
+                                <path class="circle-bg" stroke="#eee" d="M18 2.0845
+                                      a 15.9155 15.9155 0 0 1 0 31.831
+                                      a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                <path class="circle" stroke="#ff6b6b" stroke-dasharray="0, 100" id="progressCircle" d="M18 2.0845
+                                      a 15.9155 15.9155 0 0 1 0 31.831
+                                      a 15.9155 15.9155 0 0 1 0 -31.831" />
+                            </svg>
+                            <div class="progress-value fw-bold fs-2 text-dark" id="completionPercentage">0%</div>
+                        </div>
+                        <p id="completionText" class="mb-0 text-muted">Đã hoàn thành 0 / 0 bài kiểm tra</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-4 mb-md-0">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body text-center d-flex flex-column justify-content-center">
+                        <h5 class="card-title fw-bold text-primary">Điểm trung bình</h5>
+                        <div class="display-1 fw-bold my-3" id="averageScore">0</div>
+                        <div class="mb-3">
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-secondary"></i>
+                            <i class="fas fa-star text-secondary"></i>
+                        </div>
+                        <p id="averageScoreText" class="text-muted">Dựa trên 0 bài kiểm tra đã hoàn thành</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <h5 class="card-title fw-bold text-center mb-4 text-primary">Thống kê chi tiết</h5>
+                        <ul class="list-group list-group-flush" id="statsContainer">
+                            
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title fw-bold mb-4 text-primary"><i class="fas fa-layer-group me-2"></i>Tiến
+                            trình theo danh mục</h5>
+                        <div id="categoryProgressContainer">
+                            
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title fw-bold mb-4 text-primary"><i class="fas fa-history me-2"></i>Bài kiểm tra
+                            gần đây</h5>
+                        <div id="recentCompletionsContainer">
+                            
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/main.js"></script>
+    <script src="../js/layout-loader.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            document.title = 'Tiến trình học tập - EngMate';
+
+            
+            setTimeout(() => {
+                if (!isAuthenticated()) {
+                    
+                    window.location.href = '../account/login.html?redirect=../test/progress.html';
+                    return;
+                }
+                loadProgressData();
+            }, 500);
+        });
+
+        
+        async function loadProgressData() {
+            try {
+                console.log('📊 Loading progress data from database...');
+
+                
+                const currentUser = getUser();
+                if (!currentUser) return;
+
+                
+                let dbCompletedTests = [];
+                try {
+                    const token = getToken();
+                    const response = await fetch('http://localhost:5000/api/tests/user/completed', {
+                        headers: {
+                            'Authorization': `Bearer ${token}`,
+                            'Content-Type': 'application/json'
+                        }
+                    });
+
+                    if (response.ok) {
+                        const data = await response.json();
+                        dbCompletedTests = data.tests || [];
+                    }
+                } catch (dbError) {
+                    console.log('⚠️ Database error:', dbError);
+                }
+
+                
+                let allTests = [];
+                try {
+                    const testsResponse = await fetch('../json/tests.json');
+                    allTests = await testsResponse.json();
+                } catch (error) {
+                    console.log('⚠️ Could not load tests data');
+                }
+
+                const finalCompletedTests = dbCompletedTests.length > 0 ?
+                    convertDatabaseFormat(dbCompletedTests) : [];
+
+                calculateAndDisplayProgress(allTests, finalCompletedTests);
+
+            } catch (error) {
+                console.error('❌ Error loading progress data:', error);
+                showToast('Không thể tải dữ liệu tiến trình', 'danger');
+                showEmptyProgressState();
+            }
+        }
+
+        
+        function convertDatabaseFormat(dbTests) {
+            return dbTests.map(test => ({
+                testId: test.testId,
+                testTitle: test.testTitle,
+                testCategory: test.testCategory,
+                testLevel: test.testLevel,
+                score: test.score,
+                correctCount: test.correctCount,
+                totalQuestions: test.totalQuestions,
+                timeTaken: test.timeTaken,
+                userAnswers: test.userAnswers || [],
+                completedAt: test.completedAt,
+                source: 'database'
+            }));
+        }
+
+        function calculateAndDisplayProgress(allTests, completedTests) {
+            const totalTests = allTests.length > 0 ? allTests.length : Math.max(25, completedTests.length + 10);
+            const completedCount = completedTests.length;
+            const completionPercentage = totalTests > 0 ? Math.round((completedCount / totalTests) * 100) : 0;
+
+            const totalScore = completedTests.reduce((sum, test) => sum + test.score, 0);
+            const averageScore = completedCount > 0 ? Math.round(totalScore / completedCount * 10) / 10 : 0;
+
+            
+            document.getElementById('completionPercentage').textContent = `${completionPercentage}%`;
+            document.getElementById('completionText').textContent = `Đã hoàn thành ${completedCount} / ${totalTests} bài kiểm tra`;
+
+            
+            const progressCircle = document.getElementById('progressCircle');
+            progressCircle.setAttribute('stroke-dasharray', `${completionPercentage}, 100`);
+
+            
+            const averageScoreElement = document.getElementById('averageScore');
+            averageScoreElement.textContent = averageScore;
+            averageScoreElement.className = `display-1 fw-bold my-3 ${averageScore >= 80 ? 'text-success' :
+                    averageScore >= 60 ? 'text-primary' :
+                        averageScore >= 40 ? 'text-warning' : 'text-danger'
+                }`;
+            document.getElementById('averageScoreText').textContent = `Dựa trên ${completedCount} bài kiểm tra đã hoàn thành`;
+
+            updateStats(totalTests, completedCount, completedTests);
+            updateCategoryProgress(allTests, completedTests);
+            updateRecentCompletions(completedTests);
+        }
+
+        function updateStats(totalTests, completedCount, completedTests) {
+            const container = document.getElementById('statsContainer');
+
+            let averageTime = '0:00';
+            if (completedTests.length > 0) {
+                const totalMinutes = completedTests.reduce((sum, test) => {
+                    const timeParts = test.timeTaken.split(':');
+                    return sum + parseInt(timeParts[0]) + parseInt(timeParts[1]) / 60;
+                }, 0);
+                const avgMinutes = Math.floor(totalMinutes / completedTests.length);
+                const avgSeconds = Math.round((totalMinutes / completedTests.length - avgMinutes) * 60);
+                averageTime = `${avgMinutes}:${avgSeconds.toString().padStart(2, '0')}`;
+            }
+
+            container.innerHTML = `
+                <li class="list-group-item border-0 d-flex justify-content-between align-items-center py-3">
+                    <span><i class="fas fa-file-alt text-primary me-2"></i>Tổng bài kiểm tra:</span>
+                    <span class="fw-bold fs-5">${totalTests}</span>
+                </li>
+                <li class="list-group-item border-0 d-flex justify-content-between align-items-center py-3">
+                    <span><i class="fas fa-check-circle text-success me-2"></i>Đã hoàn thành:</span>
+                    <span class="fw-bold fs-5">${completedCount}</span>
+                </li>
+                <li class="list-group-item border-0 d-flex justify-content-between align-items-center py-3">
+                    <span><i class="fas fa-clock text-warning me-2"></i>Thời gian trung bình:</span>
+                    <span class="fw-bold fs-5">${averageTime}</span>
+                </li>
+            `;
+        }
+
+        function updateCategoryProgress(allTests, completedTests) {
+            const container = document.getElementById('categoryProgressContainer');
+            const categories = {};
+
+            allTests.forEach(test => {
+                if (!categories[test.category]) {
+                    categories[test.category] = { total: 0, completed: 0, totalScore: 0 };
+                }
+                categories[test.category].total++;
+            });
+
+            completedTests.forEach(test => {
+                if (categories[test.testCategory]) {
+                    categories[test.testCategory].completed++;
+                    categories[test.testCategory].totalScore += test.score;
+                }
+            });
+
+            const categoryHTML = Object.entries(categories).map(([category, data]) => {
+                const percentage = Math.round((data.completed / data.total) * 100);
+                const avgScore = data.completed > 0 ? Math.round(data.totalScore / data.completed * 10) / 10 : 0;
+
+                return `
+                    <div class="row mb-4 align-items-center">
+                        <div class="col-md-3">
+                            <strong class="text-dark">${category}</strong>
+                        </div>
+                        <div class="col-md-5">
+                            <div class="progress" style="height: 12px; border-radius: 6px;">
+                                <div class="progress-bar bg-gradient-primary" style="width: ${percentage}%"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-2 text-center">
+                            <small class="text-muted">${data.completed} / ${data.total}</small>
+                        </div>
+                        <div class="col-md-2 text-center">
+                            ${data.completed > 0 ? `<span class="badge ${avgScore >= 80 ? 'bg-success' : avgScore >= 60 ? 'bg-primary' : 'bg-warning'} rounded-pill">${avgScore}</span>` : '-'}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            container.innerHTML = `
+                <div class="row mb-3 text-muted border-bottom pb-2">
+                    <div class="col-md-3"><strong>Danh mục</strong></div>
+                    <div class="col-md-5"><strong>Tiến độ</strong></div>
+                    <div class="col-md-2 text-center"><strong>Hoàn thành</strong></div>
+                    <div class="col-md-2 text-center"><strong>Điểm TB</strong></div>
+                </div>
+                ${categoryHTML}
+            `;
+        }
+
+        function updateRecentCompletions(completedTests) {
+            const container = document.getElementById('recentCompletionsContainer');
+
+            if (completedTests.length === 0) {
+                container.innerHTML = `
+                    <div class="alert alert-light text-center py-5">
+                        <i class="fas fa-clipboard-list fa-3x text-muted mb-3"></i>
+                        <h5>Chưa hoàn thành bài kiểm tra nào</h5>
+                        <p class="text-muted">Hãy thử làm một bài kiểm tra và quay lại đây sau!</p>
+                        <a href="test.html" class="btn btn-primary mt-2 rounded-pill px-4">
+                            <i class="fas fa-play me-2"></i>Làm bài kiểm tra đầu tiên
+                        </a>
+                    </div>
+                `;
+                return;
+            }
+
+            const recentTests = completedTests.slice(0, 10);
+
+            container.innerHTML = `
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Bài kiểm tra</th>
+                                <th>Danh mục</th>
+                                <th>Trình độ</th>
+                                <th class="text-center">Điểm</th>
+                                <th class="text-center">Thời gian</th>
+                                <th class="text-end">Ngày làm bài</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${recentTests.map((test, index) => {
+                const completedDate = new Date(test.completedAt);
+                const isRecent = (Date.now() - completedDate.getTime()) < (24 * 60 * 60 * 1000);
+
+                return `
+                                    <tr class="${isRecent ? 'table-warning' : ''}">
+                                        <td>
+                                            <div class="fw-bold text-primary">${test.testTitle}</div>
+                                            ${isRecent ? '<small class="badge bg-warning text-dark">Mới</small>' : ''}
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-light text-dark border">${test.testCategory}</span>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-${getLevelColor(test.testLevel)}">${test.testLevel}</span>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="badge rounded-pill fs-6 ${getScoreBadgeClass(test.score)}">
+                                                ${test.score}%
+                                            </span>
+                                        </td>
+                                        <td class="text-center">
+                                            <small class="text-muted"><i class="far fa-clock me-1"></i>${test.timeTaken}</small>
+                                        </td>
+                                        <td class="text-end">
+                                            <small class="text-muted">${formatDate(test.completedAt)}</small>
+                                        </td>
+                                        <td class="text-end">
+                                            <button class="btn btn-outline-primary btn-sm rounded-circle" 
+                                                    onclick="viewTestResult('${test.testId}')"
+                                                    title="Xem chi tiết">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                `;
+            }).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+
+
+        function getLevelColor(level) {
+            const colors = { 'A1': 'success', 'A2': 'info', 'B1': 'warning', 'B2': 'primary', 'C1': 'secondary', 'C2': 'dark' };
+            return colors[level] || 'light';
+        }
+
+        function getScoreBadgeClass(score) {
+            if (score >= 80) return 'bg-success';
+            if (score >= 60) return 'bg-primary';
+            if (score >= 40) return 'bg-warning';
+            return 'bg-danger';
+        }
+
+        function viewTestResult(testId) {
+            window.location.href = `result.html?testId=${testId}`;
+        }
+
+        function showEmptyProgressState() {
+            document.getElementById('completionPercentage').textContent = '0%';
+            document.getElementById('completionText').textContent = 'Chưa hoàn thành bài kiểm tra nào';
+            document.getElementById('averageScore').textContent = '0';
+            document.getElementById('averageScoreText').textContent = 'Chưa có dữ liệu';
+            document.getElementById('progressCircle').setAttribute('stroke-dasharray', '0, 100');
+            document.getElementById('statsContainer').innerHTML = '<li class="list-group-item border-0 text-center text-muted">Chưa có dữ liệu thống kê</li>';
+            document.getElementById('categoryProgressContainer').innerHTML = '<div class="alert alert-info text-center">Chưa có dữ liệu</div>';
+            updateRecentCompletions([]);
+        }
+    </script>
+    <style>
+        .bg-gradient-primary {
+            background: linear-gradient(135deg, #4e73fa 0%, #224abe 100%);
+        }
+
+        .circular-chart {
+            display: block;
+            margin: 0 auto;
+            max-width: 100%;
+            max-height: 250px;
+        }
+
+        .circle-bg {
+            fill: none;
+            stroke-width: 2.5;
+        }
+
+        .circle {
+            fill: none;
+            stroke-width: 2.5;
+            stroke-linecap: round;
+            transition: stroke-dasharray 1s ease-out;
+        }
+
+        .progress-value {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+    </style>
+</body>
+
+</html>

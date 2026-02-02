@@ -1,0 +1,163 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chi tiết chủ đề bài tập - EngMate</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="../css/style.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container mt-4" style="padding-top: 100px;">
+        
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="exercise.html">Bài tập</a></li>
+                <li class="breadcrumb-item active" id="topicBreadcrumb">Chủ đề</li>
+            </ol>
+        </nav>
+
+        
+        <section class="hero-section mb-5">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <h1 class="display-4 fw-bold mb-3" id="topicTitle">Đang tải...</h1>
+                    <p class="lead text-muted mb-4" id="topicDescription">Đang tải mô tả...</p>
+                    <div class="topic-stats">
+                        <span class="badge bg-primary me-3 px-3 py-2 fs-6" id="questionCount">
+                            <i class="fas fa-question-circle me-2"></i>0 câu hỏi
+                        </span>
+                        <span class="badge bg-success px-3 py-2 fs-6" id="topicLevel">
+                            <i class="fas fa-star me-2"></i>Cơ bản
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        
+        <section class="questions-section">
+            <div class="row g-4" id="questionsContainer">
+                <div class="col-12 text-center py-5">
+                    <div class="spinner-border text-primary" role="status"></div>
+                    <p class="mt-2">Đang tải câu hỏi...</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/main.js"></script>
+    <script src="../js/layout-loader.js"></script>
+    
+    <script>
+        let allQuestions = [];
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            loadTopicQuestions();
+        });
+
+        async function loadTopicQuestions() {
+            try {
+                const urlParams = new URLSearchParams(window.location.search);
+                const topicId = parseInt(urlParams.get('id'));
+                
+                if (!topicId) {
+                    showToast('Không tìm thấy ID chủ đề!', 'danger');
+                    return;
+                }
+                
+                
+                const response = await fetch('../json/exercise.json');
+                const allExercises = await response.json();
+                
+                
+                allQuestions = allExercises.filter(ex => ex.ID_CD === topicId);
+                
+                if (allQuestions.length === 0) {
+                    showToast('Chủ đề này chưa có câu hỏi!', 'warning');
+                    setTimeout(() => window.location.href = 'exercise.html', 2000);
+                    return;
+                }
+                
+                
+                const topicName = allQuestions[0].TopicName;
+                document.getElementById('topicTitle').textContent = topicName;
+                document.getElementById('topicBreadcrumb').textContent = topicName;
+                document.getElementById('topicDescription').textContent = `Luyện tập trắc nghiệm về ${topicName}`;
+                document.getElementById('questionCount').innerHTML = `<i class="fas fa-question-circle me-2"></i>${allQuestions.length} câu hỏi`;
+                document.getElementById('topicLevel').innerHTML = `<i class="fas fa-star me-2"></i>${allQuestions[0].Level}`;
+                
+                
+                displayQuestions();
+                
+            } catch (error) {
+                console.error('Error loading questions:', error);
+                showToast('Không thể tải câu hỏi!', 'danger');
+            }
+        }
+
+        function displayQuestions() {
+            const container = document.getElementById('questionsContainer');
+            
+            container.innerHTML = allQuestions.map((question, index) => `
+                <div class="col-lg-6">
+                    <div class="card border-0 shadow-sm h-100 question-card" onclick="startQuestion(${question.ID_BT})">
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between mb-3">
+                                <span class="badge bg-primary">Câu ${index + 1}</span>
+                                <span class="badge bg-${getLevelColor(question.Level)}">${question.Level}</span>
+                            </div>
+                            
+                            <h5 class="card-title mb-3">${question.Question_BT}</h5>
+                            
+                            <div class="question-preview mb-3">
+                                <small class="text-muted">
+                                    <i class="fas fa-list me-1"></i> ${question.Options.length} lựa chọn
+                                </small>
+                            </div>
+                            
+                            <button class="btn btn-outline-primary w-100">
+                                <i class="fas fa-play me-2"></i> Làm câu hỏi này
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function startQuestion(questionId) {
+            const urlParams = new URLSearchParams(window.location.search);
+            const topicId = parseInt(urlParams.get('id'));
+            
+            window.location.href = `exercise-take.html?topicId=${topicId}`;
+        }
+
+        function getLevelColor(level) {
+            const colors = { 'A1': 'success', 'A2': 'info', 'B1': 'warning', 'B2': 'danger' };
+            return colors[level] || 'secondary';
+        }
+    </script>
+
+    <style>
+        .question-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .question-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15) !important;
+        }
+        
+        .hero-section {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 20px;
+            padding: 3rem 2rem;
+        }
+    </style>
+</body>
+</html>
+

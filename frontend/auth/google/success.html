@@ -1,0 +1,89 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng nhập Google thành công - EngMate</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-light d-flex align-items-center justify-content-center min-vh-100">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm text-center">
+                    <div class="card-body p-5">
+                        <div class="mb-4">
+                            <i class="fas fa-check-circle text-success" style="font-size: 4rem;"></i>
+                        </div>
+                        <h2 class="fw-bold mb-3">Đăng nhập thành công!</h2>
+                        <p class="text-muted mb-4">Đang chuyển hướng về trang chủ...</p>
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Đang tải...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../../js/auth.js"></script>
+    <script>
+       
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log(' Google OAuth success page loaded');
+            
+            
+            const urlParams = new URLSearchParams(window.location.search);
+            const token = urlParams.get('token');
+            
+            if (token) {
+                console.log(' Token received from Google OAuth');
+                
+                
+                localStorage.setItem('token', token);
+                
+                
+                try {
+                    const payload = JSON.parse(atob(token.split('.')[1]));
+                    
+                    const user = {
+                        id: payload.id,
+                        email: payload.email,
+                        role: payload.role,
+                        username: payload.email.split('@')[0] 
+                    };
+                    
+                    localStorage.setItem('user', JSON.stringify(user));
+                    console.log(' User info saved to localStorage');
+                    
+                } catch (error) {
+                    console.warn('⚠️ Could not parse token payload:', error);
+                }
+                
+                
+                setTimeout(() => {
+                    console.log(' Redirecting to homepage...');
+                    window.location.href = '../../home/index.html'; 
+                }, 1500);
+                
+            } else {
+                console.error(' No token received from Google OAuth');
+                
+                
+                document.querySelector('.card-body').innerHTML = `
+                    <div class="mb-4">
+                        <i class="fas fa-exclamation-triangle text-warning" style="font-size: 4rem;"></i>
+                    </div>
+                    <h2 class="fw-bold mb-3">Đã có lỗi xảy ra</h2>
+                    <p class="text-muted mb-4">Không nhận được thông tin đăng nhập từ Google.</p>
+                    <a href="../../account/login.html" class="btn btn-primary">
+                        <i class="fas fa-arrow-left me-2"></i>Quay lại đăng nhập
+                    </a>
+                `;
+            }
+        });
+    </script>
+</body>
+</html>
+

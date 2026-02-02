@@ -1,0 +1,310 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài tập trắc nghiệm - EngMate</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="../css/style.css" rel="stylesheet">
+    <link href="../css/smart-translate.css" rel="stylesheet">
+</head>
+<body>
+    
+    
+
+    <div class="container mt-4 translatable-content" style="padding-top: 100px;">
+        
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="exercise.html">Bài tập</a></li>
+                <li class="breadcrumb-item"><a href="#" id="topicBreadcrumb">Chủ đề</a></li>
+                <li class="breadcrumb-item active">Trắc nghiệm</li>
+            </ol>
+        </nav>
+
+        
+        <div class="mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span>Câu hỏi <span id="currentQuestion">1</span>/<span id="totalQuestions">10</span></span>
+                <span id="progressPercent">10%</span>
+            </div>
+            <div class="progress" style="height: 10px;">
+                <div class="progress-bar bg-success" role="progressbar" 
+                     style="width: 10%;" id="progressBar"></div>
+            </div>
+        </div>
+
+        
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white py-3">
+                <h5 class="mb-0 ps-3" id="questionTitle">Câu hỏi 1: Đang tải...</h5>
+            </div>
+            <div class="card-body p-4">
+                <form id="exerciseForm">
+                    <div class="mb-4 px-2" id="optionsContainer">
+                        
+                    </div>
+
+                    <div id="resultFeedback" class="alert d-none mb-4 mx-2"></div>
+
+                    <div class="d-flex justify-content-between px-2">
+                        <button type="button" class="btn btn-secondary" id="prevButton" onclick="previousQuestion()" disabled>
+                            <i class="fas fa-arrow-left"></i> Câu trước
+                        </button>
+
+                        <button type="button" id="checkAnswer" class="btn btn-primary">Kiểm tra</button>
+
+                        <div id="nextButtonContainer">
+                            <button type="button" id="nextButton" class="btn btn-secondary" onclick="nextQuestion()" style="display: none;">
+                                Câu tiếp <i class="fas fa-arrow-right"></i>
+                            </button>
+                            <button type="button" id="showResultsButton" class="btn btn-success" onclick="showResults()" style="display: none;">
+                                Xem kết quả <i class="fas fa-check"></i>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/main.js"></script>
+    <script src="../js/smart-translate.js"></script>
+    
+    <script>
+        let exerciseData = [];
+        let currentIndex = 0;
+        let userAnswers = [];
+        let score = 0;
+        let startTime = null;
+
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            loadExerciseFromJSON();
+        });
+
+       
+        async function loadExerciseFromJSON() {
+            try {
+                const urlParams = new URLSearchParams(window.location.search);
+                const questionId = parseInt(urlParams.get('questionId'));
+                
+                if (!questionId) {
+                    showToast('Không tìm thấy câu hỏi!', 'danger');
+                    return;
+                }
+                
+                console.log(' Loading question:', questionId);
+                
+                // Load from exercise.json
+                const response = await fetch('../json/exercise.json');
+                const allExercises = await response.json();
+                
+                // Find specific question
+                const question = allExercises.find(ex => ex.ID_BT === questionId);
+                
+                if (!question) {
+                    showToast('Không tìm thấy câu hỏi!', 'warning');
+                    setTimeout(() => window.history.back(), 2000);
+                    return;
+                }
+                
+                
+                exerciseData = [{
+                    question: question.Question_BT,
+                    options: question.Options,
+                    correct: question.Options.indexOf(question.Answer_BT),
+                    explanation: question.Explanation_BT
+                }];
+                
+                console.log(` Loaded question ${questionId}`);
+                
+                
+                document.getElementById('topicBreadcrumb').textContent = question.TopicName;
+                
+                
+                userAnswers = new Array(1).fill(-1);
+                startTime = new Date();
+                displayQuestion();
+                
+            } catch (error) {
+                console.error(' Error loading question:', error);
+                showToast('Không thể tải câu hỏi!', 'danger');
+            }
+        }
+
+        
+        function displayQuestion() {
+            const question = exerciseData[currentIndex];
+            const progress = ((currentIndex + 1) / exerciseData.length) * 100;
+
+            
+            document.getElementById('currentQuestion').textContent = currentIndex + 1;
+            document.getElementById('totalQuestions').textContent = exerciseData.length;
+            document.getElementById('progressPercent').textContent = Math.round(progress) + '%';
+            document.getElementById('progressBar').style.width = progress + '%';
+
+            
+            document.getElementById('questionTitle').textContent = `Câu hỏi ${currentIndex + 1}: ${question.question}`;
+
+            
+            const container = document.getElementById('optionsContainer');
+            container.innerHTML = question.options.map((option, index) => `
+                <div class="form-check mb-3 p-3 rounded hover-option">
+                    <input class="form-check-input" type="radio" name="answer" id="option${index}" value="${index}">
+                    <label class="form-check-label ms-2" for="option${index}">
+                        ${String.fromCharCode(65 + index)}. ${option}
+                    </label>
+                </div>
+            `).join('');
+
+            
+            document.getElementById('prevButton').disabled = currentIndex === 0;
+            
+            
+            document.getElementById('resultFeedback').classList.add('d-none');
+            document.getElementById('checkAnswer').style.display = 'inline-block';
+            document.getElementById('nextButton').style.display = 'none';
+            document.getElementById('showResultsButton').style.display = 'none';
+
+            
+            if (userAnswers[currentIndex] !== -1) {
+                document.getElementById(`option${userAnswers[currentIndex]}`).checked = true;
+                checkAnswerDisplay();
+            }
+        }
+
+        
+        document.getElementById('checkAnswer').addEventListener('click', function() {
+            const selectedAnswer = document.querySelector('input[name="answer"]:checked');
+            if (!selectedAnswer) {
+                showToast('Vui lòng chọn một đáp án!', 'warning');
+                return;
+            }
+
+            const answerIndex = parseInt(selectedAnswer.value);
+            userAnswers[currentIndex] = answerIndex;
+
+            checkAnswerDisplay();
+        });
+
+        
+        function checkAnswerDisplay() {
+            const question = exerciseData[currentIndex];
+            const userAnswer = userAnswers[currentIndex];
+            const isCorrect = userAnswer === question.correct;
+
+            
+            markOptions(userAnswer, question.correct);
+
+            const resultDiv = document.getElementById('resultFeedback');
+            
+            if (isCorrect) {
+                resultDiv.className = 'alert alert-success mb-4 mx-2';
+                resultDiv.innerHTML = `<strong>Chính xác!</strong> ${question.explanation || 'Bạn đã trả lời đúng.'}`;
+                if (userAnswers.filter(a => a !== -1).length === userAnswers.length && 
+                    userAnswers[currentIndex] === question.correct && 
+                    userAnswers.indexOf(-1) === -1) {
+                    score++;
+                }
+            } else {
+                resultDiv.className = 'alert alert-danger mb-4 mx-2';
+                resultDiv.innerHTML = `<strong>Chưa chính xác!</strong> Đáp án đúng là: <strong>${String.fromCharCode(65 + question.correct)}</strong>. ${question.explanation || ''}`;
+            }
+
+            resultDiv.classList.remove('d-none');
+
+            
+            document.getElementById('checkAnswer').style.display = 'none';
+            
+            if (currentIndex === exerciseData.length - 1) {
+                document.getElementById('showResultsButton').style.display = 'inline-block';
+            } else {
+                document.getElementById('nextButton').style.display = 'inline-block';
+            }
+        }
+
+        
+        function markOptions(selectedAnswer, correctAnswer) {
+            document.querySelectorAll('.form-check').forEach((option, index) => {
+                option.classList.remove('correct-option', 'incorrect-option');
+                
+                if (index === selectedAnswer && index === correctAnswer) {
+                    option.classList.add('correct-option');
+                } else if (index === selectedAnswer) {
+                    option.classList.add('incorrect-option');
+                } else if (index === correctAnswer) {
+                    option.classList.add('correct-option');
+                }
+            });
+        }
+
+        
+        function nextQuestion() {
+            if (currentIndex < exerciseData.length - 1) {
+                currentIndex++;
+                displayQuestion();
+            }
+        }
+
+        
+        function previousQuestion() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                displayQuestion();
+            }
+        }
+
+        
+        function showResults() {
+            const correctAnswers = userAnswers.filter((answer, index) => 
+                answer === exerciseData[index].correct
+            ).length;
+            
+            const percentage = Math.round((correctAnswers / exerciseData.length) * 100);
+            
+            window.location.href = `result.html?correct=${correctAnswers}&total=${exerciseData.length}&score=${percentage}`;
+        }
+    </script>
+
+    <style>
+        .hover-option {
+            transition: all 0.2s ease-in-out;
+            border: 1px solid transparent;
+            cursor: pointer;
+        }
+        
+        .hover-option:hover {
+            background-color: rgba(13, 110, 253, 0.05);
+            border-color: #dee2e6;
+        }
+        
+        .correct-option {
+            background-color: rgba(25, 135, 84, 0.1) !important;
+            border-radius: 0.25rem;
+            border-left: 4px solid #198754 !important;
+        }
+        
+        .incorrect-option {
+            background-color: rgba(220, 53, 69, 0.1) !important;
+            border-radius: 0.25rem;
+            border-left: 4px solid #dc3545 !important;
+        }
+        
+        .form-check-input {
+            width: 1.2em;
+            height: 1.2em;
+            margin-top: 0.25em;
+        }
+        
+        .form-check-label {
+            cursor: pointer;
+            font-size: 1.05rem;
+        }
+    </style>
+</body>
+</html>
+

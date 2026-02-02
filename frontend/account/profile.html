@@ -1,0 +1,552 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hồ sơ cá nhân - EngMate</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    
+
+    <div class="container mt-5" style="padding-top: 100px;">
+        
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <div class="row align-items-center">
+                            <div class="col-auto">
+                                <div class="avatar-lg">
+                                    <img src="https://via.placeholder.com/100x100/4A90E2/FFFFFF?text=U" 
+                                         alt="Avatar" class="rounded-circle" width="100" height="100" id="userAvatar">
+                                </div>
+                            </div>
+                            <div class="col">
+                                <h2 class="mb-1" id="userName">Đang tải...</h2>
+                                <p class="text-muted mb-2" id="userEmail">email@example.com</p>
+                                <span class="badge bg-primary" id="userLevel">Người học mới</span>
+                            </div>
+                            <div class="col-auto">
+                                <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editProfileModal">
+                                    <i class="fas fa-edit me-2"></i>Chỉnh sửa hồ sơ
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        
+        <div class="row g-4">
+            
+            <div class="col-lg-4">
+                
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>Thống kê học tập</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-center">
+                            <div class="col-4">
+                                <div class="stat-item">
+                                    <h4 class="text-primary mb-1" id="vocabularyCount">0</h4>
+                                    <small class="text-muted">Từ vựng</small>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="stat-item">
+                                    <h4 class="text-success mb-1" id="testCount">0</h4>
+                                    <small class="text-muted">Bài kiểm tra</small>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="stat-item">
+                                    <h4 class="text-warning mb-1" id="streakDays">0</h4>
+                                    <small class="text-muted">Ngày liên tiếp</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0"><i class="fas fa-trophy me-2"></i>Thành tích gần đây</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="achievementsList">
+                            <div class="text-center text-muted py-3">
+                                <i class="fas fa-medal fs-1 mb-2"></i>
+                                <p>Chưa có thành tích nào</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            
+            <div class="col-lg-8">
+                
+                <ul class="nav nav-tabs" id="profileTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="overview-tab" data-bs-toggle="tab" data-bs-target="#overview" type="button" role="tab">
+                            <i class="fas fa-chart-bar me-2"></i>Tổng quan
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="progress-tab" data-bs-toggle="tab" data-bs-target="#progress" type="button" role="tab">
+                            <i class="fas fa-tasks me-2"></i>Tiến trình
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="favorites-tab" data-bs-toggle="tab" data-bs-target="#favorites" type="button" role="tab">
+                            <i class="fas fa-heart me-2"></i>Yêu thích
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="settings-tab" data-bs-toggle="tab" data-bs-target="#settings" type="button" role="tab">
+                            <i class="fas fa-cog me-2"></i>Cài đặt
+                        </button>
+                    </li>
+                </ul>
+
+                
+                <div class="tab-content" id="profileTabsContent">
+                    
+                    <div class="tab-pane fade show active" id="overview" role="tabpanel">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-body p-4">
+                                <h5 class="mb-4">Hoạt động gần đây</h5>
+                                <div id="recentActivities">
+                                    
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    
+                    <div class="tab-pane fade" id="progress" role="tabpanel">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-body p-4">
+                                <h5 class="mb-4">Tiến trình học tập</h5>
+                                <div id="progressContent">
+                                    
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    
+                    <div class="tab-pane fade" id="favorites" role="tabpanel">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-body p-4">
+                                <h5 class="mb-4">Danh sách yêu thích</h5>
+                                <div id="favoritesContent">
+                                    
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    
+                    <div class="tab-pane fade" id="settings" role="tabpanel">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-body p-4">
+                                <h5 class="mb-4">Cài đặt tài khoản</h5>
+                                <div id="settingsContent">
+                                    <div class="row g-3">
+                                        <div class="col-12">
+                                            <div class="form-check form-switch">
+                                                <input class="form-check-input" type="checkbox" id="emailNotifications" checked>
+                                                <label class="form-check-label" for="emailNotifications">
+                                                    Nhận thông báo qua email
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div class="col-12">
+                                            <div class="form-check form-switch">
+                                                <input class="form-check-input" type="checkbox" id="dailyReminder" checked>
+                                                <label class="form-check-label" for="dailyReminder">
+                                                    Nhắc nhở học tập hàng ngày
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div class="col-12">
+                                            <hr>
+                                            <button class="btn btn-outline-danger" onclick="changePassword()">
+                                                <i class="fas fa-key me-2"></i>Đổi mật khẩu
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+    <div class="modal fade" id="editProfileModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Chỉnh sửa hồ sơ</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editProfileForm">
+                        <div class="mb-3 text-center">
+                            <img src="https://via.placeholder.com/100x100/4A90E2/FFFFFF?text=U" 
+                                 alt="Avatar" class="rounded-circle mb-3" width="100" height="100" id="editAvatar">
+                            <br>
+                            <button type="button" class="btn btn-sm btn-outline-primary" onclick="document.getElementById('editAvatarInput').focus()">Đổi ảnh đại diện</button>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="editDisplayName" class="form-label">Tên hiển thị</label>
+                            <input type="text" class="form-control" id="editDisplayName">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="editAvatarInput" class="form-label">Avatar URL</label>
+                            <input type="text" class="form-control" id="editAvatarInput" placeholder="https://example.com/avatar.jpg">
+                            <div class="form-text">Nhập đường dẫn ảnh (URL) hoặc tải ảnh lên</div>
+                            <input type="file" id="avatarUpload" class="form-control mt-2" accept="image/*" style="display: none;">
+                            <button type="button" class="btn btn-outline-secondary btn-sm mt-2" onclick="document.getElementById('avatarUpload').click()">
+                                <i class="fas fa-upload me-2"></i>Tải ảnh từ máy
+                            </button>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="editEmail" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="editEmail" disabled>
+                            <div class="form-text">Email không thể thay đổi</div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" class="btn btn-primary" onclick="saveProfile()">Lưu thay đổi</button>
+                </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/main.js"></script>
+    <script src="../js/layout-loader.js"></script>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            document.title = 'Hồ sơ cá nhân - EngMate';
+            
+            // Load profile after layout is ready
+            setTimeout(() => {
+                if (!isAuthenticated()) {
+                    window.location.href = 'login.html';
+                    return;
+                }
+                
+                loadUserProfile();
+                loadUserStats();
+                loadRecentActivities();
+            }, 500);
+        });
+
+        // Load user profile
+        async function loadUserProfile() {
+            try {
+                const token = getToken();
+                if (!token) return;
+
+                const response = await fetch('http://localhost:5000/api/auth/profile', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    const user = data.user;
+                    
+                    // Update UI
+                    document.getElementById('userName').textContent = user.username || user.fullname || 'Người dùng';
+                    document.getElementById('userEmail').textContent = user.email || '';
+                    
+                    // Update avatar with fallback
+                    const avatarUrl = user.avatar || '../images/default_avatar.png';
+                    
+                    const avatarImg = document.getElementById('userAvatar');
+                    if (avatarImg) {
+                        avatarImg.src = avatarUrl;
+                        avatarImg.onerror = function() {
+                            this.onerror = null; // Prevent infinite loop
+                            this.src = '../images/default_avatar.png';
+                        };
+                    }
+
+                    const editAvatarImg = document.getElementById('editAvatar');
+                    if (editAvatarImg) {
+                        editAvatarImg.src = avatarUrl;
+                        editAvatarImg.onerror = function() {
+                            this.onerror = null; // Prevent infinite loop
+                            this.src = '../images/default_avatar.png';
+                        };
+                    }
+                    
+                    // Update edit form
+                    document.getElementById('editDisplayName').value = user.username || '';
+                    document.getElementById('editEmail').value = user.email || '';
+                    document.getElementById('editAvatarInput').value = user.avatar || '';
+                    
+                    // Update local storage if needed
+                    setUser(user);
+                }
+            } catch (error) {
+                console.error('Error loading profile:', error);
+                // Fallback to local storage
+                const user = getUser();
+                if (user) {
+                    document.getElementById('userName').textContent = user.username || 'Người dùng';
+                    document.getElementById('userEmail').textContent = user.email || '';
+                }
+            }
+        }
+
+        // Load user stats from backend
+        async function loadUserStats() {
+            try {
+                const token = getToken();
+                const response = await fetch('http://localhost:5000/api/tests/user/stats', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const stats = await response.json();
+                    
+                    document.getElementById('testCount').textContent = stats.totalTests || '0';
+                    // Vocabulary count placeholder (can be implemented if vocabulary tracking exists)
+                    document.getElementById('vocabularyCount').textContent = '0'; 
+                    document.getElementById('streakDays').textContent = '0'; // Streak logic requires more backend support
+                }
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        // Load recent activities
+        async function loadRecentActivities() {
+            const container = document.getElementById('recentActivities');
+            
+            try {
+                const token = getToken();
+                const response = await fetch('http://localhost:5000/api/tests/user/completed?limit=5', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    const activities = data.tests || [];
+                    
+                    if (activities.length === 0) {
+                        container.innerHTML = '<p class="text-muted text-center">Chưa có hoạt động nào gần đây</p>';
+                        return;
+                    }
+                    
+                    container.innerHTML = activities.map(activity => `
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="flex-shrink-0">
+                                <i class="fas fa-check-circle text-success fs-4"></i>
+                            </div>
+                            <div class="flex-grow-1 ms-3">
+                                <h6 class="mb-1">Hoàn thành bài kiểm tra "${activity.testTitle}"</h6>
+                                <small class="text-muted">${formatDate(activity.completedAt)} - Điểm: ${activity.score}</small>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error loading activities:', error);
+                container.innerHTML = '<p class="text-danger text-center">Lỗi tải hoạt động</p>';
+            }
+        }
+
+        // Save profile
+        async function saveProfile() {
+            const newDisplayName = document.getElementById('editDisplayName').value;
+            const newAvatar = document.getElementById('editAvatarInput').value; 
+            
+            if (!newDisplayName.trim()) {
+                showToast('Vui lòng nhập tên hiển thị', 'warning');
+                return;
+            }
+            
+            try {
+                const token = getToken();
+                const response = await fetch('http://localhost:5000/api/auth/profile', {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        username: newDisplayName,
+                        avatar: newAvatar
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    // Update local user data
+                    const user = getUser();
+                    user.username = data.user.username;
+                    user.avatar = data.user.avatar;
+                    setUser(user);
+                    
+                    // Update display
+                    loadUserProfile();
+                    updateNavigation(); // Update header avatar immediately
+                    
+                    // Close modal
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('editProfileModal'));
+                    modal.hide();
+                    
+                    showToast('Cập nhật hồ sơ thành công!', 'success');
+                } else {
+                    showToast(data.message || 'Lỗi cập nhật hồ sơ', 'danger');
+                }
+            } catch (error) {
+                console.error('Error updating profile:', error);
+                showToast('Lỗi kết nối server', 'danger');
+            }
+        }
+
+        // Handle file upload
+        document.getElementById('avatarUpload').addEventListener('change', async function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append('avatar', file);
+
+            try {
+                showToast('Đang tải ảnh lên...', 'info');
+                const token = getToken();
+                const response = await fetch('http://localhost:5000/api/upload/avatar', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    // Update input and preview
+                    const fullUrl = 'http://localhost:5000' + data.url;
+                    document.getElementById('editAvatarInput').value = fullUrl;
+                    document.getElementById('editAvatar').src = fullUrl;
+                    showToast('Tải ảnh thành công!', 'success');
+                } else {
+                    showToast(data.message || 'Lỗi tải ảnh', 'danger');
+                }
+            } catch (error) {
+                console.error('Upload error:', error);
+                showToast('Lỗi kết nối khi tải ảnh', 'danger');
+            }
+        });
+
+        // Helper date formatter
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const now = new Date();
+            const diffTime = Math.abs(now - date);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            
+            if (diffDays === 1) return 'Hôm qua';
+            if (diffDays <= 7) return `${diffDays} ngày trước`;
+            return date.toLocaleDateString('vi-VN');
+        }
+
+        // Change password
+        function changePassword() {
+            showToast('Tính năng đổi mật khẩu đang được phát triển', 'info');
+        }
+
+        // Tab event handlers
+        document.getElementById('progress-tab').addEventListener('click', function() {
+            setTimeout(() => {
+                loadProgressContent();
+            }, 100);
+        });
+
+        document.getElementById('favorites-tab').addEventListener('click', function() {
+            setTimeout(() => {
+                loadFavoritesContent();
+            }, 100);
+        });
+
+        function loadProgressContent() {
+             // Redirect to progress page for full details
+             window.location.href = '../test/progress.html';
+        }
+
+        function loadFavoritesContent() {
+            document.getElementById('favoritesContent').innerHTML = `
+                <div class="text-center text-muted py-4">
+                    <i class="fas fa-heart fs-1 mb-2"></i>
+                    <p>Bạn chưa có mục yêu thích nào</p>
+                </div>
+            `;
+        }
+    </script>
+
+    <style>
+        .avatar-lg {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .stat-item {
+            padding: 1rem 0;
+        }
+
+        .nav-tabs .nav-link {
+            border: none;
+            color: #6c757d;
+            font-weight: 500;
+        }
+
+        .nav-tabs .nav-link.active {
+            color: #007bff;
+            border-bottom: 2px solid #007bff;
+            background: transparent;
+        }
+
+        .tab-content {
+            margin-top: 1rem;
+        }
+
+        .card {
+            border-radius: 12px;
+        }
+    </style>
+</body>
+</html>
+

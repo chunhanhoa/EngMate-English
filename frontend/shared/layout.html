@@ -1,0 +1,273 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="pageTitle">EngMate - Học Tiếng Anh Online</title>
+    <link rel="icon" type="image/png" href="../images/Logo.png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    <link href="../css/style.css" rel="stylesheet">
+    <link href="../shared/shared.css" rel="stylesheet">
+    <link href="../css/smart-translate.css" rel="stylesheet">
+    
+    <link id="pageStyles" href="" rel="stylesheet">
+</head>
+<body>
+    
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-light bg-primary-soft fixed-top">
+            <div class="container">
+                
+                <a class="navbar-brand d-flex align-items-center" href="../home/index.html">
+                    <img src="../images/Logo.png" alt="EngMate Logo" class="me-2" width="40" height="40" style="border-radius: 8px; object-fit: cover;" />
+                    <span class="brand-text">EngMate</span>
+                </a>
+                
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                
+                <div class="navbar-collapse collapse">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        
+                        <li class="nav-item">
+                            <a class="nav-link" href="../home/index.html" data-page="home">
+                                <i class="fas fa-home me-1"></i> Trang chủ
+                            </a>
+                        </li>
+
+                        
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="learningDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false" data-page="learning">
+                                <i class="fas fa-graduation-cap me-1"></i> Học tập
+                            </a>
+                            <div class="dropdown-menu mega-menu" aria-labelledby="learningDropdown">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <h6><i class="fas fa-book text-primary me-2"></i>Từ vựng & Ngữ pháp</h6>
+                                        <a class="dropdown-item" href="../vocabulary/vocabulary.html">
+                                            <i class="fas fa-book me-2"></i> Từ vựng theo chủ đề
+                                        </a>
+                                        <a class="dropdown-item" href="../grammar/grammar.html">
+                                            <i class="fas fa-pen me-2"></i> Ngữ pháp cơ bản
+                                        </a>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <h6><i class="fas fa-dumbbell text-primary me-2"></i>Luyện tập</h6>
+                                        <a class="dropdown-item" href="../exercise/exercise.html">
+                                            <i class="fas fa-tasks me-2"></i> Bài tập thực hành
+                                        </a>
+                                        <a class="dropdown-item" href="../test/test.html">
+                                            <i class="fas fa-file-alt me-2"></i> Bài kiểm tra
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+
+                        
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="testDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false" data-page="assessment">
+                                <i class="fas fa-chart-line me-1"></i> Đánh giá
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="testDropdown">
+                                <li>
+                                    <a class="dropdown-item" href="../test/test.html">
+                                        <i class="fas fa-file-alt me-2"></i> Bài kiểm tra
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" href="../test/progress.html">
+                                        <i class="fas fa-chart-line me-2"></i> Tiến trình học tập
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+
+                        
+                        <li class="nav-item">
+                            <a class="nav-link" href="../aichat/aichat.html" data-page="aichat">
+                                <i class="fas fa-robot me-1"></i> Trò chuyện AI
+                            </a>
+                        </li>
+
+                        
+                        <li class="nav-item">
+                            <a class="nav-link" href="../content/content.html" data-page="content">
+                                <i class="fas fa-folder-open me-1"></i> Nội dung
+                            </a>
+                        </li>
+
+                        
+                        <li class="nav-item dropdown" id="adminNavItem" style="display: none;">
+                            <a class="nav-link dropdown-toggle" href="#" id="adminDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-cog me-1"></i> Quản trị
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="adminDropdown">
+                                <li>
+                                    <h6 class="dropdown-header">Thêm nội dung</h6>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" href="../admin/add-vocabulary.html">
+                                        <i class="fas fa-book me-2"></i> Thêm từ vựng
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" href="../admin/add-grammar.html">
+                                        <i class="fas fa-pen me-2"></i> Thêm ngữ pháp
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <h6 class="dropdown-header">Quản lý</h6>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" href="../admin/manage-users.html">
+                                        <i class="fas fa-users-cog me-2"></i> Quản lý người dùng
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" href="../admin/statistics.html">
+                                        <i class="fas fa-chart-bar me-2"></i> Thống kê hệ thống
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                    </ul>
+                    
+                    
+                    <div class="d-flex align-items-center" style="display: flex !important; flex-direction: row !important;">
+                        
+                        <ul class="navbar-nav flex-row align-items-center" id="authNav" style="display: flex; flex-direction: row; gap: 0.5rem; list-style: none; margin: 0; padding: 0;">
+                            <li class="nav-item" style="display: inline-block; margin: 0;">
+                                <a href="../account/login.html" class="btn btn-outline-primary btn-sm">
+                                    <i class="fas fa-sign-in-alt me-1"></i>
+                                    <span class="d-none d-lg-inline">Đăng nhập</span>
+                                </a>
+                            </li>
+                            <li class="nav-item" style="display: inline-block; margin: 0;">
+                                <a href="../account/register.html" class="btn btn-primary btn-sm">
+                                    <i class="fas fa-user-plus me-1"></i>
+                                    <span class="d-none d-lg-inline">Đăng ký</span>
+                                </a>
+                            </li>
+                        </ul>
+                        
+                        
+                        <ul class="navbar-nav" id="userNav" style="display: none;">
+                            <li class="nav-item dropdown">
+                                <button class="btn btn-outline-primary btn-sm dropdown-toggle d-flex align-items-center" 
+                                        id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <img src="https://via.placeholder.com/28x28/4A90E2/FFFFFF?text=U" class="rounded-circle me-2 avatar" alt="User" 
+                                        width="28" height="28" style="object-fit: cover;">
+                                    <span class="user-name d-none d-lg-inline" id="usernameDisplay"></span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                                    <li>
+                                        <a class="dropdown-item" href="../account/profile.html">
+                                            <i class="fas fa-user me-2"></i> Hồ sơ cá nhân
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" href="#favorites">
+                                            <i class="fas fa-heart me-2"></i> Yêu thích
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <a class="dropdown-item" href="#" onclick="logout()">
+                                            <i class="fas fa-sign-out-alt me-2"></i> Đăng xuất
+                                        </a>
+                                    </li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    
+    <main role="main" class="pb-3 flex-grow-1 translatable-content" style="padding-top: 80px;">
+        
+        <div id="pageContent">
+            
+        </div>
+    </main>
+    
+    
+    <footer class="footer mt-auto py-5 text-white">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-4 col-md-6">
+                    <h3 class="fs-2 fw-bold mb-3">Về EngMate</h3>
+                    <div class="d-flex flex-column">
+                        <a href="#" class="text-white fs-5 mb-2 text-decoration-none">
+                            <i class="fas fa-envelope me-2 text-primary"></i> contact@engmate.com
+                        </a>
+                        <a href="#" class="text-white fs-5 text-decoration-none">
+                            <i class="fas fa-phone me-2 text-primary"></i> +84 123 456 789
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <h3 class="fs-2 fw-bold mb-3">Liên kết nhanh</h3>
+                    <ul class="list-unstyled">
+                        <li class="mb-3">
+                            <a href="../home/index.html" class="text-white text-decoration-none fs-5">
+                                <i class="fas fa-home me-2 text-primary"></i> Trang chủ
+                            </a>
+                        </li>
+                        <li class="mb-3">
+                            <a href="../vocabulary/vocabulary.html" class="text-white text-decoration-none fs-5">
+                                <i class="fas fa-book me-2 text-primary"></i> Từ vựng
+                            </a>
+                        </li>
+                        <li class="mb-3">
+                            <a href="../grammar/grammar.html" class="text-white text-decoration-none fs-5">
+                                <i class="fas fa-pencil-alt me-2 text-primary"></i> Ngữ pháp
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="col-lg-5 col-md-12">
+                    <h3 class="fs-2 fw-bold mb-3">Kết nối với chúng tôi</h3>
+                    <div class="d-flex mb-4">
+                        <a href="#" class="text-white fs-2 me-4 text-decoration-none">
+                            <i class="fab fa-facebook-square"></i>
+                        </a>
+                        <a href="#" class="text-white fs-2 me-4 text-decoration-none">
+                             <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" class="text-white fs-2 me-4 text-decoration-none">
+                             <i class="fab fa-youtube"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-top border-light border-opacity-25 mt-4 pt-4 text-center">
+                <p class="fs-5 mb-0">© 2025 - EngMate - Đã đăng ký bản quyền</p>
+            </div>
+        </div>
+    </footer>
+    
+    
+    <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1080;">
+        
+    </div>
+
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/main.js"></script>
+    <script src="../shared/layout.js"></script>
+    <script src="../js/smart-translate.js"></script>
+    
+    <script id="pageScript" src=""></script>
+</body>
+</html>
+

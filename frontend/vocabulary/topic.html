@@ -1,0 +1,894 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chi tiết chủ đề - EngMate</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+    <link href="../css/style.css" rel="stylesheet">
+</head>
+<body>
+    
+    
+    
+    <div class="container mt-4 translatable-content" style="padding-top: 100px;">
+        
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="../home/index.html">Trang chủ</a></li>
+                <li class="breadcrumb-item"><a href="vocabulary.html">Từ vựng</a></li>
+                <li class="breadcrumb-item active" aria-current="page" id="topicBreadcrumb">Chủ đề</li>
+            </ol>
+        </nav>
+
+        
+        <section class="hero-section mb-5">
+            <div class="container">
+                <div class="row align-items-center">
+                    <div class="col-lg-7">
+                        <div class="hero-content">
+                            <h1 class="display-4 fw-bold mb-3 animate__animated animate__fadeInLeft" id="topicTitle">
+                                Đang tải chủ đề...
+                            </h1>
+                            <p class="lead text-muted mb-4 animate__animated animate__fadeInLeft animate__delay-1s" id="topicDescription">
+                                Đang tải mô tả...
+                            </p>
+                            <div class="topic-stats animate__animated animate__fadeInLeft animate__delay-2s">
+                                <span class="badge bg-primary me-3 px-3 py-2 fs-6" id="wordCount">
+                                    <i class="fas fa-book me-2"></i>0 từ vựng
+                                </span>
+                                <span class="badge bg-success px-3 py-2 fs-6" id="topicLevel">
+                                    <i class="fas fa-star me-2"></i>Cơ bản
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-5 text-center">
+                        <div class="hero-image-wrapper animate__animated animate__fadeInRight">
+                            <div class="topic-image-container" id="topicImageContainer">
+                                <div class="topic-image-placeholder">
+                                    <div class="loading-spinner">
+                                        <div class="spinner-border text-primary" role="status">
+                                            <span class="visually-hidden">Đang tải...</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        
+        <section class="mb-4">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <div class="search-wrapper">
+                        <div class="input-group">
+                            <span class="input-group-text bg-white border-end-0">
+                                <i class="fas fa-search text-muted"></i>
+                            </span>
+                            <input type="text" class="form-control border-start-0" id="searchInput" 
+                                   placeholder="Tìm kiếm từ vựng...">
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 text-end">
+                    <div class="filter-controls">
+                        <label class="me-2 text-muted">Sắp xếp:</label>
+                        <select class="form-select form-select-sm d-inline-block w-auto" id="sortSelect">
+                            <option value="alphabetical">Theo bảng chữ cái</option>
+                            <option value="difficulty">Theo độ khó</option>
+                            <option value="length">Theo độ dài từ</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        
+        <section class="vocabulary-section">
+            <div class="row g-4" id="vocabularyContainer">
+                
+                <div class="col-12 text-center py-5">
+                    <div class="loading-state">
+                        <div class="spinner-border text-primary mb-3" role="status">
+                            <span class="visually-hidden">Đang tải...</span>
+                        </div>
+                        <p class="text-muted">Đang tải từ vựng...</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        
+        <section class="pagination-section mt-5 mb-4">
+            <nav aria-label="Vocabulary pagination">
+                <ul class="pagination justify-content-center" id="paginationContainer">
+                    
+                </ul>
+            </nav>
+            <div class="text-center">
+                <small class="text-muted" id="paginationInfo">
+                    
+                </small>
+            </div>
+        </section>
+    </div>
+
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/main.js"></script>
+    <script src="../js/layout-loader.js"></script>
+    <script src="../js/vocabulary.js"></script>
+    <script src="../js/smart-translate.js"></script>
+    
+    <script>
+        
+        let allVocabularies = [];
+        let filteredVocabularies = [];
+        let currentPage = 1;
+        const itemsPerPage = 6;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.title = 'Chi tiết chủ đề - EngMate';
+            
+            setTimeout(() => {
+                loadTopicDetailsFromJSON();
+                setupEventListeners();
+            }, 500);
+            
+            
+            setTimeout(() => {
+                if (!window.smartTranslate) {
+                    console.log('🔄 Force loading Smart Translate for topic page...');
+                    window.smartTranslate = new SmartTranslate({
+                        enableOnAllPages: true,
+                        maxTextLength: 300,
+                        enableSpeech: true,
+                        enableCache: true
+                    });
+                    console.log('✅ Smart Translate initialized for topic page');
+                }
+            }, 1500);
+        });
+
+        
+        function setupEventListeners() {
+            
+            document.getElementById('searchInput').addEventListener('input', handleSearch);
+            
+            
+            document.getElementById('sortSelect').addEventListener('change', handleSort);
+        }
+
+        
+        function handleSearch(e) {
+            const searchTerm = e.target.value.toLowerCase().trim();
+            
+            if (searchTerm === '') {
+                filteredVocabularies = [...allVocabularies];
+            } else {
+                filteredVocabularies = allVocabularies.filter(vocab => 
+                    vocab.Word_TV.toLowerCase().includes(searchTerm) ||
+                    vocab.Meaning_TV.toLowerCase().includes(searchTerm)
+                );
+            }
+            
+            currentPage = 1;
+            displayPaginatedVocabularies();
+        }
+
+        
+        function handleSort(e) {
+            const sortBy = e.target.value;
+            
+            switch(sortBy) {
+                case 'alphabetical':
+                    filteredVocabularies.sort((a, b) => a.Word_TV.localeCompare(b.Word_TV));
+                    break;
+                case 'difficulty':
+                    const levelOrder = {'A1': 1, 'A2': 2, 'B1': 3, 'B2': 4, 'C1': 5, 'C2': 6};
+                    filteredVocabularies.sort((a, b) => 
+                        (levelOrder[a.Level_TV] || 1) - (levelOrder[b.Level_TV] || 1)
+                    );
+                    break;
+                case 'length':
+                    filteredVocabularies.sort((a, b) => a.Word_TV.length - b.Word_TV.length);
+                    break;
+            }
+            
+            currentPage = 1;
+            displayPaginatedVocabularies();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.title = 'Chi tiết chủ đề - EngMate';
+            
+            
+            setTimeout(() => {
+                console.log('Loading topic details...');
+                
+                loadTopicDetailsDirectly();
+            }, 500);
+        });
+
+        
+        async function loadTopicDetailsFromJSON() {
+            try {
+                const urlParams = new URLSearchParams(window.location.search);
+                const topicId = parseInt(urlParams.get('id'));
+                
+                console.log('Topic ID from URL:', topicId);
+                
+                if (!topicId) {
+                    document.getElementById('vocabularyContainer').innerHTML = `
+                        <div class="col-12 text-center">
+                            <div class="alert alert-warning">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                Không tìm thấy ID chủ đề trong URL.
+                            </div>
+                        </div>
+                    `;
+                    return;
+                }
+
+                
+                console.log('Loading vocabularies from JSON...');
+                const response = await fetch('../json/vocabularies.json');
+                if (!response.ok) {
+                    throw new Error('Cannot load vocabularies data');
+                }
+                
+                const allVocabularies = await response.json();
+                console.log('All vocabularies loaded:', allVocabularies.length);
+                
+                
+                const topicVocabularies = allVocabularies.filter(vocab => vocab.ID_CD === topicId);
+                console.log(`Found ${topicVocabularies.length} vocabularies for topic ${topicId}`);
+                
+                
+                const topicInfo = getTopicInfo(topicId, topicVocabularies);
+                
+                
+                document.getElementById('topicTitle').textContent = topicInfo.name;
+                document.getElementById('topicDescription').textContent = topicInfo.description;
+                document.getElementById('wordCount').textContent = `${topicVocabularies.length} từ vựng`;
+                document.getElementById('topicLevel').textContent = topicInfo.level;
+                document.getElementById('topicBreadcrumb').textContent = topicInfo.name;
+                
+                
+                const imageContainer = document.getElementById('topicImageContainer');
+                const imagePath = getTopicImagePath(topicInfo.name);
+                imageContainer.innerHTML = `
+                    <img src="${imagePath}" alt="${topicInfo.name}" 
+                         style="width: 100%; height: 100%; object-fit: cover; border-radius: 15px;"
+                         onerror="this.onerror=null; this.parentNode.innerHTML='<div class=\\'topic-image-placeholder d-flex align-items-center justify-content-center\\' style=\\'width: 100%; height: 100%; background: linear-gradient(135deg, #4A90E2 0%, #667eea 100%); border-radius: 15px; color: white;\\'><div class=\\'text-center\\'><i class=\\'fas fa-${getTopicIcon(topicInfo.name)} fa-4x mb-2\\'></i><h5>${topicInfo.name}</h5></div></div>';">
+                `;
+                
+                
+                if (topicVocabularies.length > 0) {
+                    displayVocabulariesDirectly(topicVocabularies);
+                } else {
+                    document.getElementById('vocabularyContainer').innerHTML = `
+                        <div class="col-12 text-center">
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle me-2"></i>
+                                Chưa có từ vựng nào trong chủ đề này.
+                            </div>
+                        </div>
+                    `;
+                }
+                    
+            } catch (error) {
+                console.error('Error loading topic details:', error);
+                
+                loadTopicDetailsDirectly();
+            }
+        }
+
+        
+        function getTopicInfo(topicId, vocabularies) {
+            const topicMappings = {
+                1: { name: 'Animals', description: 'Từ vựng về các loài động vật', level: 'A1' },
+                2: { name: 'Food & Drinks', description: 'Từ vựng về đồ ăn và thức uống', level: 'A1' },
+                3: { name: 'School', description: 'Từ vựng về trường học', level: 'A1' },
+                4: { name: 'Sports', description: 'Từ vựng về thể thao', level: 'A1' },
+                5: { name: 'Jobs & Professions', description: 'Từ vựng về nghề nghiệp', level: 'A2' },
+                6: { name: 'Family', description: 'Từ vựng về gia đình', level: 'A1' },
+                7: { name: 'Travel', description: 'Từ vựng về du lịch', level: 'A2' },
+                8: { name: 'Technology', description: 'Từ vựng về công nghệ', level: 'B1' },
+                9: { name: 'Health & Medicine', description: 'Từ vựng về sức khỏe', level: 'B1' },
+                10: { name: 'Environment', description: 'Từ vựng về môi trường', level: 'B2' },
+                11: { name: 'Business', description: 'Từ vựng về kinh doanh', level: 'B2' },
+                12: { name: 'Entertainment', description: 'Từ vựng về giải trí', level: 'A2' },
+                13: { name: 'Adverbs', description: 'Trạng từ tiếng Anh', level: 'A2' },
+                14: { name: 'Prepositions', description: 'Giới từ tiếng Anh', level: 'A1' },
+                15: { name: 'Conjunctions', description: 'Liên từ tiếng Anh', level: 'A2' },
+                16: { name: 'Determiners', description: 'Từ hạn định', level: 'A1' },
+                17: { name: 'Interjections', description: 'Thán từ', level: 'A1' }
+            };
+            
+            
+            if (vocabularies.length > 0) {
+                const firstVocab = vocabularies[0];
+                return {
+                    name: firstVocab.TopicName,
+                    description: topicMappings[topicId]?.description || 'Từ vựng chuyên đề',
+                    level: firstVocab.Level_TV || 'A1'
+                };
+            }
+            
+            return topicMappings[topicId] || { 
+                name: 'Chủ đề', 
+                description: 'Từ vựng chuyên đề', 
+                level: 'A1' 
+            };
+        }
+
+        
+        async function loadTopicDetailsDirectly() {
+            try {
+                const urlParams = new URLSearchParams(window.location.search);
+                const topicId = urlParams.get('id');
+                
+                console.log('🔵 Loading from API - Topic ID:', topicId);
+                
+                if (!topicId) {
+                    document.getElementById('vocabularyContainer').innerHTML = `
+                        <div class="col-12 text-center">
+                            <div class="alert alert-warning">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                Không tìm thấy ID chủ đề trong URL.
+                            </div>
+                        </div>
+                    `;
+                    return;
+                }
+
+                
+                console.log('📡 Calling API: /api/vocabulary/topic/' + topicId);
+                const response = await fetch(`http://localhost:5000/api/vocabulary/topic/${topicId}`, {
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                console.log('✅ API Response:', data);
+                console.log('📊 Vocabularies count:', data.vocabularies?.length || 0);
+                
+                if (data && data.topic) {
+                    
+                    document.getElementById('topicTitle').textContent = data.topic.Name_CD;
+                    document.getElementById('topicDescription').textContent = data.topic.Description_CD;
+                    document.getElementById('wordCount').textContent = `${data.vocabularies?.length || 0} từ vựng`;
+                    document.getElementById('topicLevel').textContent = data.topic.Level;
+                    document.getElementById('topicBreadcrumb').textContent = data.topic.Name_CD;
+                    
+                    
+                    const imageContainer = document.getElementById('topicImageContainer');
+                    const imagePath = getTopicImagePath(data.topic.Name_CD);
+                    imageContainer.innerHTML = `
+                        <img src="${imagePath}" alt="${data.topic.Name_CD}" 
+                             style="width: 100%; height: 100%; object-fit: cover; border-radius: 15px;"
+                             onerror="this.onerror=null; this.parentNode.innerHTML='<div class=\\'topic-image-placeholder d-flex align-items-center justify-content-center\\' style=\\'width: 100%; height: 100%; background: linear-gradient(135deg, #4A90E2 0%, #667eea 100%); border-radius: 15px; color: white;\\'><div class=\\'text-center\\'><i class=\\'fas fa-${getTopicIcon(data.topic.Name_CD)} fa-4x mb-2\\'></i><h5>${data.topic.Name_CD}</h5></div></div>';">
+                    `;
+                    
+                    
+                    if (data.vocabularies && data.vocabularies.length > 0) {
+                        displayVocabulariesDirectly(data.vocabularies);
+                    } else {
+                        document.getElementById('vocabularyContainer').innerHTML = `
+                            <div class="col-12 text-center">
+                                <div class="alert alert-info">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    Chưa có từ vựng nào trong chủ đề này.
+                                </div>
+                            </div>
+                        `;
+                    }
+                } else {
+                    throw new Error('No topic data found');
+                }
+                
+            } catch (error) {
+                console.error('Error loading from API:', error);
+                console.log('⚠️ API failed, falling back to JSON...');
+                
+                loadTopicDetailsFromJSON();
+            }
+        }
+
+        
+        function displayVocabulariesDirectly(vocabularies) {
+            allVocabularies = vocabularies;
+            filteredVocabularies = [...vocabularies];
+            currentPage = 1;
+            
+            displayPaginatedVocabularies();
+        }
+
+        
+        function displayPaginatedVocabularies() {
+            const container = document.getElementById('vocabularyContainer');
+            
+            if (filteredVocabularies.length === 0) {
+                container.innerHTML = `
+                    <div class="col-12 text-center py-5">
+                        <div class="empty-state">
+                            <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">Không tìm thấy từ vựng nào</h5>
+                            <p class="text-muted">Thử tìm kiếm với từ khóa khác</p>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('paginationContainer').innerHTML = '';
+                document.getElementById('paginationInfo').textContent = '';
+                return;
+            }
+            
+            
+            const totalPages = Math.ceil(filteredVocabularies.length / itemsPerPage);
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const endIndex = startIndex + itemsPerPage;
+            const currentVocabularies = filteredVocabularies.slice(startIndex, endIndex);
+            
+            
+            container.innerHTML = currentVocabularies.map((vocab, index) => `
+                <div class="col-lg-4 col-md-6">
+                    <div class="vocabulary-card animate__animated animate__fadeInUp h-100" 
+                         style="animation-delay: ${index * 0.1}s">
+                        <div class="card border-0 shadow-sm h-100">
+                            
+                            <div class="vocab-image-container">
+                                <div class="image-wrapper">
+                                    <img src="${vocab.Image_TV || '/images/vocabulary/default.jpg'}" 
+                                         alt="${vocab.Word_TV}" 
+                                         class="vocab-image"
+                                         loading="lazy"
+                                         onerror="this.onerror=null; this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                    
+                                    <div class="image-fallback" style="display: none;">
+                                        <i class="fas fa-book-open fa-3x text-white"></i>
+                                        <p class="mt-2 mb-0 text-white">${vocab.Word_TV}</p>
+                                    </div>
+                                </div>
+                                
+                                
+                                <span class="level-badge badge position-absolute">
+                                    ${vocab.Level_TV || 'A1'}
+                                </span>
+                                
+                                
+                                <button class="audio-btn-overlay position-absolute" 
+                                        onclick="event.stopPropagation(); playAudioDirectly('${vocab.Word_TV}')"
+                                        title="Phát âm từ ${vocab.Word_TV}">
+                                    <i class="fas fa-volume-up"></i>
+                                </button>
+                            </div>
+                            
+                            <div class="card-body p-3">
+                                
+                                <div class="vocab-content text-center">
+                                    <h5 class="vocab-word fw-bold text-primary mb-2">
+                                        ${vocab.Word_TV}
+                                    </h5>
+                                    <p class="vocab-meaning text-muted mb-3">
+                                        ${vocab.Meaning_TV}
+                                    </p>
+                                    
+                                    
+                                    <div class="d-flex justify-content-center mb-3">
+                                        <span class="part-of-speech badge bg-light text-dark">
+                                            ${vocab.PartOfSpeech}
+                                        </span>
+                                    </div>
+                                    
+                                    
+                                    <div class="vocab-example-short mb-3">
+                                        <small class="text-muted fst-italic">
+                                            "${vocab.Example_TV.length > 50 ? vocab.Example_TV.substring(0, 50) + '...' : vocab.Example_TV}"
+                                        </small>
+                                    </div>
+                                    
+                                    
+                                    <div class="vocab-actions">
+                                        <button class="btn btn-primary btn-sm w-100" 
+                                                onclick="viewVocabularyDetails('${vocab.ID_TV}')">
+                                            <i class="fas fa-eye me-2"></i>Xem chi tiết
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            
+            updatePagination(totalPages);
+            
+            
+            const showingStart = startIndex + 1;
+            const showingEnd = Math.min(endIndex, filteredVocabularies.length);
+            document.getElementById('paginationInfo').textContent = 
+                `Hiển thị ${showingStart}-${showingEnd} trong tổng số ${filteredVocabularies.length} từ vựng`;
+        }
+
+        
+        function updatePagination(totalPages) {
+            const container = document.getElementById('paginationContainer');
+            
+            if (totalPages <= 1) {
+                container.innerHTML = '';
+                return;
+            }
+            
+            let paginationHTML = '';
+            
+            
+            paginationHTML += `
+                <li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
+                    <a class="page-link" href="#" onclick="changePage(${currentPage - 1})" aria-label="Previous">
+                        <i class="fas fa-chevron-left"></i>
+                    </a>
+                </li>
+            `;
+            
+            
+            const maxVisiblePages = 5;
+            let startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
+            let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
+            
+            if (endPage - startPage + 1 < maxVisiblePages) {
+                startPage = Math.max(1, endPage - maxVisiblePages + 1);
+            }
+            
+            
+            if (startPage > 1) {
+                paginationHTML += `
+                    <li class="page-item">
+                        <a class="page-link" href="#" onclick="changePage(1)">1</a>
+                    </li>
+                `;
+                if (startPage > 2) {
+                    paginationHTML += `<li class="page-item disabled"><span class="page-link">...</span></li>`;
+                }
+            }
+            
+            
+            for (let i = startPage; i <= endPage; i++) {
+                paginationHTML += `
+                    <li class="page-item ${i === currentPage ? 'active' : ''}">
+                        <a class="page-link" href="#" onclick="changePage(${i})">${i}</a>
+                    </li>
+                `;
+            }
+            
+            
+            if (endPage < totalPages) {
+                if (endPage < totalPages - 1) {
+                    paginationHTML += `<li class="page-item disabled"><span class="page-link">...</span></li>`;
+                }
+                paginationHTML += `
+                    <li class="page-item">
+                        <a class="page-link" href="#" onclick="changePage(${totalPages})">${totalPages}</a>
+                    </li>
+                `;
+            }
+            
+            
+            paginationHTML += `
+                <li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
+                    <a class="page-link" href="#" onclick="changePage(${currentPage + 1})" aria-label="Next">
+                        <i class="fas fa-chevron-right"></i>
+                    </a>
+                </li>
+            `;
+            
+            container.innerHTML = paginationHTML;
+        }
+
+        
+        function changePage(page) {
+            const totalPages = Math.ceil(filteredVocabularies.length / itemsPerPage);
+            
+            if (page < 1 || page > totalPages || page === currentPage) {
+                return false;
+            }
+            
+            currentPage = page;
+            displayPaginatedVocabularies();
+            
+            
+            document.querySelector('.vocabulary-section').scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+            });
+            
+            return false;
+        }
+
+        function playAudioDirectly(word) {
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(word);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.8;
+                speechSynthesis.speak(utterance);
+            }
+        }
+
+        function viewVocabularyDetails(vocabId) {
+            window.location.href = `details.html?id=${vocabId}`;
+        }
+    </script>
+    
+    <style>
+        
+        .hero-section {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 20px;
+            padding: 3rem 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .topic-image-container {
+            width: 300px;
+            height: 200px;
+            margin: 0 auto;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        .topic-image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .topic-image-container:hover img {
+            transform: scale(1.05);
+        }
+
+        
+        .vocabulary-card {
+            cursor: auto; 
+            transition: all 0.3s ease;
+        }
+
+        .vocabulary-card:hover {
+            transform: translateY(-5px); 
+        }
+
+        .vocabulary-card .card {
+            border-radius: 15px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .vocabulary-card:hover .card {
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        }
+
+        
+        .vocab-image-container {
+            position: relative;
+            height: 200px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+
+        .image-wrapper {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        .vocab-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .vocabulary-card:hover .vocab-image {
+            transform: scale(1.05); 
+        }
+
+        .image-fallback {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+
+        
+        .level-badge {
+            top: 10px;
+            right: 10px;
+            background: rgba(0,0,0,0.8) !important;
+            color: white !important;
+            font-size: 0.75rem;
+            padding: 4px 8px;
+            border-radius: 12px;
+            z-index: 2;
+        }
+
+        .audio-btn-overlay {
+            bottom: 10px;
+            right: 10px;
+            background: rgba(0,123,255,0.9);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            z-index: 2;
+        }
+
+        .audio-btn-overlay:hover {
+            background: rgba(0,123,255,1);
+            transform: scale(1.1);
+            color: white;
+        }
+
+        
+        .vocab-word {
+            font-size: 1.3rem;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+
+        .vocab-meaning {
+            font-size: 0.95rem;
+            line-height: 1.4;
+            color: #6c757d;
+        }
+
+        .part-of-speech {
+            font-size: 0.75rem;
+            padding: 4px 10px;
+            border-radius: 12px;
+            background-color: #e9ecef !important;
+            color: #495057 !important;
+        }
+
+        .vocab-example-short {
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .vocab-actions .btn {
+            border-radius: 20px;
+            font-weight: 500;
+            padding: 8px 16px;
+            font-size: 0.9rem;
+        }
+
+        
+        .search-wrapper .form-control {
+            border-radius: 25px;
+            padding: 12px 20px;
+            border: 2px solid #e9ecef;
+        }
+
+        .search-wrapper .form-control:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 0 0.2rem rgba(0,123,255,0.25);
+        }
+
+        .search-wrapper .input-group-text {
+            border-radius: 25px 0 0 25px;
+            background: white;
+            border: 2px solid #e9ecef;
+            border-right: none;
+        }
+
+        
+        .pagination-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .pagination .page-link {
+            border: none;
+            color: #6c757d;
+            padding: 12px 16px;
+            margin: 0 3px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .pagination .page-item.active .page-link {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .pagination .page-link:hover {
+            background-color: #e9ecef;
+            transform: translateY(-2px);
+        }
+
+        
+        .loading-state {
+            padding: 3rem;
+        }
+
+        .empty-state {
+            padding: 3rem;
+        }
+
+        
+        @media (max-width: 768px) {
+            .hero-section {
+                padding: 2rem 1rem;
+                text-align: center;
+            }
+            
+            .topic-image-container {
+                width: 250px;
+                height: 150px;
+                margin-top: 2rem;
+            }
+            
+            .filter-controls {
+                margin-top: 1rem;
+                text-align: left;
+            }
+            
+            .vocab-image-container {
+                height: 180px;
+            }
+            
+            .vocab-word {
+                font-size: 1.1rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .vocabulary-card .card-body {
+                padding: 1rem;
+            }
+            
+            .vocab-image-container {
+                height: 160px;
+            }
+            
+            .vocab-word {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</body>
+</html>
+

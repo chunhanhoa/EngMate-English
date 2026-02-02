@@ -1,0 +1,541 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kết quả bài kiểm tra - EngMate</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="../css/style.css" rel="stylesheet">
+    <link href="../css/smart-translate.css" rel="stylesheet">
+</head>
+<body>
+    
+
+    
+    <div class="container py-5 translatable-content" style="padding-top: 100px;">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                
+                <div class="card border-0 shadow mb-4">
+                    <div class="card-body p-5 text-center">
+                        <h1 class="mb-4">Kết quả bài kiểm tra</h1>
+                        <h2 class="text-primary mb-3" id="testTitle">Đang tải...</h2>
+                        
+                        
+                        <div class="score-circle mx-auto mb-4 position-relative" style="width: 200px; height: 200px;">
+                            <svg class="position-absolute top-0 start-0" width="200" height="200" viewBox="0 0 200 200">
+                                <circle cx="100" cy="100" r="90" fill="none" stroke="#eeeeee" stroke-width="10" />
+                                <circle cx="100" cy="100" r="90" fill="none" stroke="#007bff" stroke-width="10" 
+                                        stroke-dasharray="565.48" stroke-dashoffset="565.48" 
+                                        transform="rotate(-90 100 100)" id="scoreCircle" />
+                            </svg>
+                            <div class="position-absolute top-50 start-50 translate-middle">
+                                <h1 class="display-3 fw-bold mb-0" id="scoreDisplay">0%</h1>
+                                <p class="fw-bold" id="scoreMessage">Đang tải...</p>
+                            </div>
+                        </div>
+                        
+                        
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <div class="card bg-light mb-3">
+                                    <div class="card-body">
+                                        <h5 class="card-title"><i class="fas fa-check-circle text-success me-2"></i>Câu đúng</h5>
+                                        <p class="display-6 mb-0" id="correctStats">0/0</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card bg-light mb-3">
+                                    <div class="card-body">
+                                        <h5 class="card-title"><i class="fas fa-clock text-info me-2"></i>Thời gian</h5>
+                                        <p class="display-6 mb-0" id="timeStats">00:00</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        
+                        <div class="text-muted mb-4" id="completionTime">
+                            Nộp lúc: --
+                        </div>
+                        
+                        
+                        <div class="d-grid gap-3 d-md-flex justify-content-md-center">
+                            <button class="btn btn-primary btn-lg" onclick="showDetailedResults()">
+                                <i class="fas fa-list-check me-2"></i>Xem chi tiết bài làm
+                            </button>
+                            <a href="test.html" class="btn btn-outline-secondary btn-lg">
+                                <i class="fas fa-arrow-left me-2"></i>Quay lại danh sách
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                
+                <div class="card border-0 shadow-sm d-none" id="detailedResultsCard">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Chi tiết bài làm</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-4">
+                            <div class="col-lg-9" id="questionsContainer">
+                                
+                            </div>
+                            
+                            <div class="col-lg-3">
+                                
+                                <div class="card mb-4">
+                                    <div class="card-header bg-light">
+                                        <h6 class="mb-0">Danh sách câu hỏi</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="d-flex flex-wrap gap-2" id="questionNavigation">
+                                            
+                                        </div>
+                                        
+                                        <div class="mt-4">
+                                            <div class="d-flex align-items-center mb-2">
+                                                <div class="badge bg-success me-2"> </div>
+                                                <small>Câu trả lời đúng</small>
+                                            </div>
+                                            <div class="d-flex align-items-center mb-2">
+                                                <div class="badge bg-danger me-2"> </div>
+                                                <small>Câu trả lời sai</small>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="d-grid gap-2 mt-4">
+                                            <button class="btn btn-primary" onclick="retakeTest()">
+                                                <i class="fas fa-redo me-2"></i>Làm lại bài kiểm tra
+                                            </button>
+                                            <a href="test.html" class="btn btn-outline-secondary">
+                                                <i class="fas fa-list me-2"></i>Xem tất cả bài kiểm tra
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/main.js"></script>
+    <script src="../js/layout-loader.js"></script>
+    <script src="../js/smart-translate.js"></script>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            document.title = 'Kết quả bài kiểm tra - EngMate';
+            
+            
+            setTimeout(() => {
+                if (!isAuthenticated()) {
+                    showToast('Vui lòng đăng nhập để xem kết quả bài kiểm tra', 'warning');
+                    setTimeout(() => {
+                        window.location.href = '../home/index.html';
+                    }, 2000);
+                    return;
+                }
+                loadTestResult();
+            }, 500);
+        });
+
+        let currentTestResult = null;
+        let testData = null;
+
+        
+        async function loadTestResult() {
+            try {
+                const urlParams = new URLSearchParams(window.location.search);
+                const testId = urlParams.get('testId');
+                
+                console.log('🔍 Loading result for test ID:', testId);
+                
+                if (!testId) {
+                    showToast('Không tìm thấy ID bài kiểm tra', 'error');
+                    return;
+                }
+
+                
+                if (isAuthenticated()) {
+                    try {
+                        console.log('📡 Trying to load from database...');
+                        const token = getToken();
+                        
+                        const response = await fetch(`http://localhost:5000/api/tests/user/result/${testId}`, {
+                            headers: {
+                                'Authorization': `Bearer ${token}`,
+                                'Content-Type': 'application/json'
+                            }
+                        });
+                        
+                        if (response.ok) {
+                            const dbResult = await response.json();
+                            console.log('✅ Loaded result from database:', dbResult);
+                            
+                            
+                            currentTestResult = {
+                                testId: dbResult.testId,
+                                testTitle: dbResult.testTitle,
+                                testCategory: dbResult.testCategory,
+                                testLevel: dbResult.testLevel,
+                                score: dbResult.score,
+                                correctCount: dbResult.correctCount,
+                                totalQuestions: dbResult.totalQuestions,
+                                timeTaken: dbResult.timeTaken,
+                                userAnswers: dbResult.userAnswers,
+                                completedAt: dbResult.completedAt,
+                                source: 'database'
+                            };
+                            
+                            
+                            await loadTestQuestionsForResult(testId);
+                            
+                            
+                            displayTestResult();
+                            return;
+                        } else {
+                            console.log('⚠️ No result in database, trying localStorage...');
+                        }
+                    } catch (dbError) {
+                        console.log('⚠️ Database load failed:', dbError);
+                    }
+                }
+
+                
+                console.log('📱 Loading from localStorage...');
+                const completedTests = JSON.parse(localStorage.getItem('completedTests') || '[]');
+                console.log('📊 All completed tests from localStorage:', completedTests);
+                
+                
+                currentTestResult = completedTests
+                    .filter(ct => ct.testId === testId)
+                    .sort((a, b) => new Date(b.completedAt) - new Date(a.completedAt))[0];
+                
+                if (currentTestResult) {
+                    console.log('🎯 Found test result in localStorage:', currentTestResult);
+                    currentTestResult.source = 'localStorage';
+                    
+                    
+                    await loadTestQuestionsForResult(testId);
+                    
+                    displayTestResult();
+                } else {
+                    console.log('⚠️ No result found, creating sample...');
+                    createSampleResult(testId);
+                }
+                
+            } catch (error) {
+                console.error('❌ Error loading test result:', error);
+                showToast('Không thể tải kết quả bài kiểm tra', 'danger');
+            }
+        }
+
+        
+        async function loadTestQuestionsForResult(testId) {
+            try {
+                const testsResponse = await fetch('../json/tests.json');
+                const allTests = await testsResponse.json();
+                testData = allTests.find(t => t._id === testId);
+                console.log('📚 Test data loaded for result details');
+            } catch (error) {
+                console.log('⚠️ Could not load test data for details');
+                testData = null;
+            }
+        }
+
+        
+        function displayTestResult() {
+            if (!currentTestResult) {
+                console.error('❌ No test result to display');
+                return;
+            }
+
+            console.log('🎨 Displaying test result:', currentTestResult);
+
+            
+            document.getElementById('testTitle').textContent = currentTestResult.testTitle;
+            document.getElementById('correctStats').textContent = `${currentTestResult.correctCount}/${currentTestResult.totalQuestions}`;
+            document.getElementById('timeStats').textContent = currentTestResult.timeTaken;
+            
+            
+            const completedAt = new Date(currentTestResult.completedAt);
+            const sourceInfo = currentTestResult.source === 'database' ? ' (Từ cơ sở dữ liệu)' : ' (Từ bộ nhớ local)';
+            document.getElementById('completionTime').textContent = `Nộp lúc: ${completedAt.toLocaleString('vi-VN')}${sourceInfo}`;
+
+            
+            animateScore(currentTestResult.score);
+
+            
+            const scoreMessage = getScoreMessage(currentTestResult.score);
+            const colorClass = getScoreColor(currentTestResult.score);
+            
+            document.getElementById('scoreMessage').textContent = scoreMessage;
+            document.getElementById('scoreMessage').className = `fw-bold text-${colorClass}`;
+            
+            
+            const scoreCircle = document.getElementById('scoreCircle');
+            scoreCircle.setAttribute('stroke', getScoreCircleColor(currentTestResult.score));
+            
+            console.log('✅ Test result displayed successfully');
+        }
+
+        
+        function createSampleResult(testId) {
+            console.log('🎯 Creating sample result for test:', testId);
+            
+            currentTestResult = {
+                testId: testId,
+                testTitle: `Bài kiểm tra ${testId}`,
+                testCategory: 'Grammar',
+                testLevel: 'A1',
+                score: 85,
+                correctCount: 8,
+                totalQuestions: 10,
+                timeTaken: '12:45',
+                userAnswers: [1, 0, 2, 1, 3, 0, 2, 1, 0, 2],
+                completedAt: new Date().toISOString()
+            };
+            
+            console.log('✅ Sample result created:', currentTestResult);
+            displayTestResult();
+        }
+
+        
+        function animateScore(targetScore) {
+            const scoreDisplay = document.getElementById('scoreDisplay');
+            const scoreCircle = document.getElementById('scoreCircle');
+            
+            let currentScore = 0;
+            const duration = 1500; 
+            const frameRate = 30; 
+            const increment = targetScore / (duration / (1000 / frameRate));
+            
+            const counter = setInterval(function() {
+                currentScore += increment;
+                if (currentScore >= targetScore) {
+                    currentScore = targetScore;
+                    clearInterval(counter);
+                }
+                
+                const displayScore = Math.round(currentScore);
+                scoreDisplay.textContent = `${displayScore}%`;
+                
+                
+                const circumference = 565.48;
+                const offset = circumference - (circumference * displayScore / 100);
+                scoreCircle.style.strokeDashoffset = offset;
+            }, 1000 / frameRate);
+        }
+
+        
+        function showDetailedResults() {
+            if (!testData) {
+                showToast('Không có dữ liệu chi tiết câu hỏi', 'warning');
+                return;
+            }
+
+            if (!currentTestResult.userAnswers || !Array.isArray(currentTestResult.userAnswers)) {
+                showToast('Không có dữ liệu câu trả lời chi tiết', 'warning');
+                return;
+            }
+
+            const detailedCard = document.getElementById('detailedResultsCard');
+            detailedCard.classList.remove('d-none');
+
+            
+            generateDetailedQuestions();
+            
+            
+            generateQuestionNavigation();
+
+            
+            detailedCard.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        
+        function generateDetailedQuestions() {
+            const container = document.getElementById('questionsContainer');
+            
+            if (!testData.questions || !currentTestResult.userAnswers) {
+                container.innerHTML = '<p class="text-muted">Không có dữ liệu chi tiết câu hỏi.</p>';
+                return;
+            }
+
+            container.innerHTML = testData.questions.map((question, index) => {
+                const userAnswer = currentTestResult.userAnswers[index];
+                const correctAnswer = question.correctAnswer;
+                const isCorrect = userAnswer === correctAnswer;
+                const statusClass = isCorrect ? 'success' : 'danger';
+                const statusIcon = isCorrect ? 'check-circle' : 'times-circle';
+                const statusText = isCorrect ? 'Đúng' : 'Sai';
+                
+                
+                const questionText = question.questionText || question.question || `Câu hỏi ${index + 1}`;
+                
+                return `
+                    <div class="card border-0 shadow-sm mb-4 question-card" id="question-${index + 1}">
+                        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">Câu ${index + 1}</h5>
+                            <span class="badge bg-${statusClass}">
+                                <i class="fas fa-${statusIcon} me-1"></i>${statusText}
+                            </span>
+                        </div>
+                        <div class="card-body">
+                            <h5 class="card-title mb-4">${questionText}</h5>
+                            
+                            <div class="options-list">
+                                ${question.options.map((option, optionIndex) => {
+                                    let optionClass = '';
+                                    let optionIcon = '';
+                                    
+                                    if (optionIndex === userAnswer && optionIndex === correctAnswer) {
+                                        optionClass = 'success';
+                                        optionIcon = '<i class="fas fa-check-circle text-success me-2"></i>';
+                                    } else if (optionIndex === userAnswer) {
+                                        optionClass = 'danger';
+                                        optionIcon = '<i class="fas fa-times-circle text-danger me-2"></i>';
+                                    } else if (optionIndex === correctAnswer) {
+                                        optionClass = 'success-light';
+                                        optionIcon = '<i class="fas fa-check-circle text-success me-2"></i>';
+                                    }
+                                    
+                                    return `
+                                        <div class="option-item border rounded p-3 mb-2 ${optionClass}">
+                                            ${optionIcon}${String.fromCharCode(65 + optionIndex)}. ${option}
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        
+        function generateQuestionNavigation() {
+            const container = document.getElementById('questionNavigation');
+            
+            if (!testData.questions || !currentTestResult.userAnswers) {
+                container.innerHTML = '<p class="text-muted small">Không có dữ liệu.</p>';
+                return;
+            }
+            
+            container.innerHTML = testData.questions.map((question, index) => {
+                const userAnswer = currentTestResult.userAnswers[index];
+                const correctAnswer = question.correctAnswer;
+                const isCorrect = userAnswer === correctAnswer;
+                const btnClass = isCorrect ? 'btn-success' : 'btn-danger';
+                
+                return `
+                    <a href="#question-${index + 1}" class="btn ${btnClass} question-nav-btn" data-question="${index + 1}">
+                        ${index + 1}
+                    </a>
+                `;
+            }).join('');
+
+            
+            document.querySelectorAll('.question-nav-btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href');
+                    const targetElement = document.querySelector(targetId);
+                    
+                    if (targetElement) {
+                        window.scrollTo({
+                            top: targetElement.offsetTop - 20,
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+        }
+
+        
+        function retakeTest() {
+            if (currentTestResult) {
+                window.location.href = `test-take.html?id=${currentTestResult.testId}`;
+            }
+        }
+
+        
+        function getScoreMessage(score) {
+            if (score >= 80) return 'Xuất sắc!';
+            if (score >= 70) return 'Tốt!';
+            if (score >= 60) return 'Khá!';
+            if (score >= 50) return 'Trung bình!';
+            return 'Cần cố gắng hơn!';
+        }
+
+        function getScoreColor(score) {
+            if (score >= 80) return 'success';
+            if (score >= 60) return 'info';
+            if (score >= 50) return 'warning';
+            return 'danger';
+        }
+
+        function getScoreCircleColor(score) {
+            if (score >= 80) return '#28a745';
+            if (score >= 60) return '#17a2b8';
+            if (score >= 50) return '#ffc107';
+            return '#dc3545';
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('vi-VN') + ' ' + date.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+        }
+    </script>
+
+    <style>
+        .score-circle circle {
+            transition: stroke-dashoffset 1s ease-in-out;
+        }
+
+        .success {
+            background-color: rgba(25, 135, 84, 0.1);
+            border-color: #198754 !important;
+        }
+        
+        .danger {
+            background-color: rgba(220, 53, 69, 0.1);
+            border-color: #dc3545 !important;
+        }
+        
+        .success-light {
+            background-color: rgba(25, 135, 84, 0.05);
+            border-color: rgba(25, 135, 84, 0.5) !important;
+        }
+        
+        .question-nav-btn {
+            width: 40px;
+            height: 40px;
+            text-align: center;
+            padding: 0;
+            line-height: 40px;
+            text-decoration: none;
+        }
+
+        .option-item {
+            transition: all 0.2s ease;
+        }
+
+        .card {
+            border-radius: 12px;
+        }
+
+        .question-card {
+            scroll-margin-top: 100px;
+        }
+    </style>
+</body>
+</html>
+

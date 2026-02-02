@@ -1,0 +1,477 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kết quả bài tập - EngMate</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="../css/style.css" rel="stylesheet">
+    <link href="../css/smart-translate.css" rel="stylesheet">
+</head>
+<body>
+    
+
+    <div class="container mt-5 translatable-content" style="padding-top: 100px;">
+        
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="exercise.html">Bài tập</a></li>
+                        <li class="breadcrumb-item"><a href="#" id="exerciseTypeBreadcrumb">Loại bài tập</a></li>
+                        <li class="breadcrumb-item active">Kết quả</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-5 text-center">
+                        <h1 class="display-4 mb-4">Kết quả bài tập</h1>
+                        <h3 class="text-primary mb-4" id="exerciseTypeTitle">Loại bài tập</h3>
+                        
+                        <div class="result-circle mb-4" id="scoreCircle">
+                            <span class="display-4 fw-bold" id="scoreDisplay">0%</span>
+                        </div>
+                        
+                        <h2 class="mb-3" id="scoreText">0/0 câu đúng</h2>
+                        <p class="lead mb-4" id="resultMessage">Đánh giá kết quả</p>
+                        
+                        <div class="progress mb-4" style="height: 30px;">
+                            <div class="progress-bar" id="progressBar" role="progressbar" 
+                                 style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                                0%
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-center mt-4">
+                            <button class="btn btn-primary btn-lg" onclick="retryExercise()">
+                                <i class="fas fa-redo me-2"></i> Làm lại
+                            </button>
+                            <a href="exercise.html" class="btn btn-outline-secondary btn-lg">
+                                <i class="fas fa-home me-2"></i> Trang chủ bài tập
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                
+                <div class="card border-0 shadow-sm mt-4">
+                    <div class="card-body p-4">
+                        <h3 class="mb-4">Phân tích chi tiết</h3>
+                        
+                        <div class="row text-center">
+                            <div class="col-md-4 mb-3">
+                                <div class="p-3 rounded bg-success bg-opacity-10">
+                                    <i class="fas fa-check-circle text-success fs-2 mb-2"></i>
+                                    <h4 class="text-success" id="correctCount">0</h4>
+                                    <p class="mb-0">Câu trả lời đúng</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="p-3 rounded bg-danger bg-opacity-10">
+                                    <i class="fas fa-times-circle text-danger fs-2 mb-2"></i>
+                                    <h4 class="text-danger" id="incorrectCount">0</h4>
+                                    <p class="mb-0">Câu trả lời sai</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="p-3 rounded bg-primary bg-opacity-10">
+                                    <i class="fas fa-trophy text-primary fs-2 mb-2"></i>
+                                    <h4 class="text-primary" id="pointsEarned">0</h4>
+                                    <p class="mb-0">Điểm đạt được</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        
+                        <div class="performance-tips mt-4">
+                            <h5 class="mb-3">Gợi ý cải thiện:</h5>
+                            <div id="tipsContainer">
+                                
+                            </div>
+                        </div>
+                        
+                        
+                        <div class="next-steps mt-4">
+                            <h5 class="mb-3">Bước tiếp theo:</h5>
+                            <div class="row g-3" id="nextStepsContainer">
+                                
+                            </div>
+                        </div>
+                        
+                        <div class="text-center mt-4">
+                            <p class="mb-1">Hoàn thành vào: <span id="completionTime"></span></p>
+                            <p class="text-muted small">Thời gian hoàn thành bài tập</p>
+                        </div>
+                    </div>
+                </div>
+
+                
+                <div class="card border-0 shadow-sm mt-4" id="achievementCard" style="display: none;">
+                    <div class="card-body p-4 text-center">
+                        <div class="achievement-badge mb-3">
+                            <i class="fas fa-medal text-warning fs-1"></i>
+                        </div>
+                        <h4 class="text-warning mb-3">Chúc mừng!</h4>
+                        <p class="lead" id="achievementText">Bạn đã đạt thành tích xuất sắc!</p>
+                        <div class="achievement-details">
+                            <span class="badge bg-warning text-dark p-2" id="achievementBadge">Thành tích mới</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/main.js"></script>
+    <script src="../js/layout-loader.js"></script>
+    <script src="../js/smart-translate.js"></script>
+    
+    <script>
+        let resultData = {};
+
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            loadResultData();
+        });
+
+        
+        function loadResultData() {
+            const urlParams = new URLSearchParams(window.location.search);
+            
+            resultData = {
+                type: urlParams.get('type') || 'Bài tập',
+                correct: parseInt(urlParams.get('correct')) || 0,
+                total: parseInt(urlParams.get('total')) || 1,
+                score: parseInt(urlParams.get('score')) || 0,
+                timeSpent: urlParams.get('time') || '00:00'
+            };
+
+            displayResults();
+        }
+
+        
+        function displayResults() {
+            const { type, correct, total, score } = resultData;
+            const incorrect = total - correct;
+            
+            
+            document.getElementById('exerciseTypeTitle').textContent = getExerciseTypeTitle(type);
+            document.getElementById('exerciseTypeBreadcrumb').textContent = getExerciseTypeTitle(type);
+            document.getElementById('scoreText').textContent = `${correct}/${total} câu đúng`;
+            
+            
+            animateScore(score);
+            
+            
+            const { message, colorClass, pointsEarned } = getResultAnalysis(score);
+            document.getElementById('resultMessage').textContent = message;
+            document.getElementById('correctCount').textContent = correct;
+            document.getElementById('incorrectCount').textContent = incorrect;
+            document.getElementById('pointsEarned').textContent = pointsEarned;
+            
+            
+            const progressBar = document.getElementById('progressBar');
+            progressBar.className = `progress-bar bg-${colorClass}`;
+            progressBar.style.width = `${score}%`;
+            progressBar.textContent = `${score}%`;
+            progressBar.setAttribute('aria-valuenow', score);
+            
+            
+            const now = new Date();
+            document.getElementById('completionTime').textContent = now.toLocaleString('vi-VN');
+            
+            
+            generatePerformanceTips(score, type);
+            generateNextSteps(score, type);
+            
+            
+            checkAchievements(score, correct, total);
+            
+            
+            saveExerciseProgress(type, score, correct, total);
+        }
+
+        
+        function animateScore(targetScore) {
+            const scoreDisplay = document.getElementById('scoreDisplay');
+            const scoreCircle = document.getElementById('scoreCircle');
+            
+            let currentScore = 0;
+            const duration = 2000; 
+            const frameRate = 30;
+            const increment = targetScore / (duration / (1000 / frameRate));
+            
+            const counter = setInterval(function() {
+                currentScore += increment;
+                if (currentScore >= targetScore) {
+                    currentScore = targetScore;
+                    clearInterval(counter);
+                }
+                
+                const displayScore = Math.round(currentScore);
+                scoreDisplay.textContent = `${displayScore}%`;
+            }, 1000 / frameRate);
+            
+            
+            const colorClass = getScoreColor(targetScore);
+            scoreCircle.className = `result-circle mb-4 bg-${colorClass} text-white`;
+        }
+
+        
+        function getResultAnalysis(score) {
+            if (score >= 90) {
+                return {
+                    message: 'Xuất sắc! Bạn đã thành thạo loại bài tập này.',
+                    colorClass: 'success',
+                    pointsEarned: 10
+                };
+            } else if (score >= 75) {
+                return {
+                    message: 'Tốt lắm! Bạn đã nắm vững phần lớn kiến thức.',
+                    colorClass: 'primary',
+                    pointsEarned: 8
+                };
+            } else if (score >= 60) {
+                return {
+                    message: 'Khá tốt! Bạn cần luyện tập thêm một chút.',
+                    colorClass: 'info',
+                    pointsEarned: 6
+                };
+            } else if (score >= 40) {
+                return {
+                    message: 'Cần cố gắng thêm. Hãy ôn tập lại kiến thức cơ bản.',
+                    colorClass: 'warning',
+                    pointsEarned: 4
+                };
+            } else {
+                return {
+                    message: 'Cần học lại từ đầu. Đừng nản chí, hãy kiên trì luyện tập!',
+                    colorClass: 'danger',
+                    pointsEarned: 2
+                };
+            }
+        }
+
+        
+        function getScoreColor(score) {
+            if (score >= 90) return 'success';
+            if (score >= 75) return 'primary';
+            if (score >= 60) return 'info';
+            if (score >= 40) return 'warning';
+            return 'danger';
+        }
+
+        
+        function getExerciseTypeTitle(type) {
+            const titles = {
+                'vocabulary-matching': 'Ghép từ vựng',
+                'fill-blanks': 'Điền từ vào chỗ trống',
+                'grammar-correction': 'Sửa lỗi ngữ pháp',
+                'sentence-building': 'Sắp xếp câu',
+                'pronunciation': 'Luyện phát âm',
+                'translation': 'Dịch câu'
+            };
+            return titles[type] || 'Bài tập';
+        }
+
+        
+        function generatePerformanceTips(score, type) {
+            const container = document.getElementById('tipsContainer');
+            let tips = [];
+
+            if (score < 60) {
+                tips = [
+                    'Ôn tập lại kiến thức cơ bản trước khi làm bài tập nâng cao',
+                    'Thực hành đều đặn mỗi ngày, mỗi lần 15-20 phút',
+                    'Ghi chú lại những lỗi sai để tránh lặp lại'
+                ];
+            } else if (score < 80) {
+                tips = [
+                    'Bạn đang trên đường thành công, hãy tiếp tục cố gắng',
+                    'Tập trung vào những phần còn yếu',
+                    'Luyện tập thêm với các bài tập khó hơn'
+                ];
+            } else {
+                tips = [
+                    'Tuyệt vời! Hãy thử thách bản thân với các bài tập khó hơn',
+                    'Giúp đỡ bạn bè cùng học để củng cố kiến thức',
+                    'Tiếp tục duy trì thói quen học tập tốt'
+                ];
+            }
+
+            container.innerHTML = tips.map(tip => `
+                <div class="alert alert-light border-start border-primary border-4">
+                    <i class="fas fa-lightbulb text-primary me-2"></i>${tip}
+                </div>
+            `).join('');
+        }
+
+        
+        function generateNextSteps(score, type) {
+            const container = document.getElementById('nextStepsContainer');
+            
+            const nextSteps = [
+                {
+                    title: 'Làm lại bài tập này',
+                    description: 'Luyện tập lại để ghi nhớ tốt hơn',
+                    action: 'retryExercise()',
+                    icon: 'fa-redo',
+                    color: 'primary'
+                },
+                {
+                    title: 'Thử loại bài tập khác',
+                    description: 'Đa dạng hóa kỹ năng học tập',
+                    action: 'goToExercises()',
+                    icon: 'fa-random',
+                    color: 'info'
+                },
+                {
+                    title: 'Xem từ vựng liên quan',
+                    description: 'Mở rộng vốn từ vựng',
+                    action: 'goToVocabulary()',
+                    icon: 'fa-book',
+                    color: 'success'
+                }
+            ];
+
+            if (score >= 80) {
+                nextSteps.push({
+                    title: 'Làm bài kiểm tra',
+                    description: 'Đánh giá tổng thể kiến thức',
+                    action: 'goToTest()',
+                    icon: 'fa-clipboard-check',
+                    color: 'warning'
+                });
+            }
+
+            container.innerHTML = nextSteps.map(step => `
+                <div class="col-md-6">
+                    <div class="card border-0 shadow-sm h-100 next-step-card" onclick="${step.action}">
+                        <div class="card-body text-center p-3">
+                            <i class="fas ${step.icon} text-${step.color} fs-3 mb-2"></i>
+                            <h6 class="card-title">${step.title}</h6>
+                            <p class="card-text small text-muted">${step.description}</p>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        
+        function checkAchievements(score, correct, total) {
+            let achievement = null;
+
+            if (score === 100) {
+                achievement = {
+                    text: 'Hoàn hảo! Bạn đã trả lời đúng 100% câu hỏi!',
+                    badge: 'Điểm số hoàn hảo'
+                };
+            } else if (correct >= 10 && score >= 80) {
+                achievement = {
+                    text: 'Xuất sắc! Bạn đã trả lời đúng nhiều câu hỏi liên tiếp!',
+                    badge: 'Thành tích xuất sắc'
+                };
+            } else if (score >= 90) {
+                achievement = {
+                    text: 'Tuyệt vời! Bạn đã đạt điểm số cao!',
+                    badge: 'Điểm số cao'
+                };
+            }
+
+            if (achievement) {
+                document.getElementById('achievementText').textContent = achievement.text;
+                document.getElementById('achievementBadge').textContent = achievement.badge;
+                document.getElementById('achievementCard').style.display = 'block';
+            }
+        }
+
+        
+        function saveExerciseProgress(type, score, correct, total) {
+            const progress = JSON.parse(localStorage.getItem('exerciseProgress') || '[]');
+            
+            progress.push({
+                type: type,
+                score: score,
+                correct: correct,
+                total: total,
+                date: new Date().toISOString(),
+                timestamp: Date.now()
+            });
+
+            
+            if (progress.length > 50) {
+                progress.splice(0, progress.length - 50);
+            }
+
+            localStorage.setItem('exerciseProgress', JSON.stringify(progress));
+        }
+
+        
+        function retryExercise() {
+            const type = new URLSearchParams(window.location.search).get('type');
+            window.location.href = `exercise.html?retry=${type}`;
+        }
+
+        function goToExercises() {
+            window.location.href = 'exercise.html';
+        }
+
+        function goToVocabulary() {
+            window.location.href = '../vocabulary/vocabulary.html';
+        }
+
+        function goToTest() {
+            window.location.href = '../test/test.html';
+        }
+    </script>
+
+    <style>
+        .result-circle {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+            transition: all 0.3s ease;
+        }
+
+        .next-step-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .next-step-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+        }
+
+        .achievement-badge {
+            animation: bounce 1s ease-in-out infinite alternate;
+        }
+
+        @keyframes bounce {
+            from { transform: translateY(0px); }
+            to { transform: translateY(-10px); }
+        }
+
+        .border-4 {
+            border-width: 4px !important;
+        }
+
+        .bg-opacity-10 {
+            --bs-bg-opacity: 0.1;
+        }
+    </style>
+</body>
+</html>
+

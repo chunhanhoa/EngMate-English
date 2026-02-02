@@ -1,0 +1,447 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng ký - EngMate</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="../css/style.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    
+    
+    
+    <div class="container mt-5" style="padding-top: 100px;">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4 p-lg-5">
+                        <div class="text-center mb-4">
+                            <img src="../images/Logo.png" alt="EngMate Logo" class="mb-3" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);" />
+                            <h1 class="h3 fw-bold mb-3">Tạo tài khoản EngMate</h1>
+                            <p class="text-muted">Đăng ký để bắt đầu học tiếng Anh cùng EngMate</p>
+                        </div>
+                        
+                        
+                        <div id="alertContainer"></div>
+                        
+                        
+                        <div class="d-grid mb-4">
+                            <button type="button" class="btn btn-danger w-100 d-flex align-items-center justify-content-center py-3" onclick="loginWithGoogle()">
+                                <i class="fab fa-google me-2"></i> Đăng ký với Google
+                            </button>
+                        </div>
+
+                        <div class="divider-text mb-4">
+                            <span class="bg-light px-3 text-muted">hoặc</span>
+                            <hr>
+                        </div>
+                        
+                        <form id="registerForm">
+                            <div class="mb-3">
+                                <label for="fullName" class="form-label">Họ và tên</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-user"></i></span>
+                                    <input type="text" class="form-control" id="fullName" placeholder="Nhập họ và tên của bạn" required autofocus>
+                                </div>
+                                <div class="invalid-feedback" id="fullNameError"></div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="userName" class="form-label">Tên người dùng</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-at"></i></span>
+                                    <input type="text" class="form-control" id="userName" placeholder="Chọn tên người dùng" required>
+                                </div>
+                                <div class="form-text">Tên người dùng chỉ chứa chữ cái, số và dấu gạch dưới</div>
+                                <div class="invalid-feedback" id="userNameError"></div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="email" class="form-label">Email</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                                    <input type="email" class="form-control" id="email" placeholder="Nhập địa chỉ email" required>
+                                </div>
+                                <div class="invalid-feedback" id="emailError"></div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="password" class="form-label">Mật khẩu</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                                    <input type="password" class="form-control" id="password" placeholder="Tạo mật khẩu (ít nhất 6 ký tự)" required>
+                                    <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                                <div class="form-text">Mật khẩu phải có ít nhất 6 ký tự</div>
+                                <div class="invalid-feedback" id="passwordError"></div>
+                                
+                                
+                                <div class="password-strength mt-2" id="passwordStrength" style="display: none;">
+                                    <div class="progress" style="height: 5px;">
+                                        <div class="progress-bar" id="strengthBar"></div>
+                                    </div>
+                                    <small class="text-muted" id="strengthText"></small>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="confirmPassword" class="form-label">Xác nhận mật khẩu</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                                    <input type="password" class="form-control" id="confirmPassword" placeholder="Nhập lại mật khẩu" required>
+                                    <button class="btn btn-outline-secondary" type="button" id="toggleConfirmPassword">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                                <div class="invalid-feedback" id="confirmPasswordError"></div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="acceptTerms" required>
+                                    <label class="form-check-label" for="acceptTerms">
+                                        Tôi đồng ý với <a href="#" class="text-decoration-none">Điều khoản sử dụng</a> và <a href="#" class="text-decoration-none">Chính sách riêng tư</a>
+                                    </label>
+                                    <div class="invalid-feedback" id="acceptTermsError"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary" id="registerBtn">
+                                    <i class="fas fa-user-plus me-2"></i> Đăng ký
+                                </button>
+                            </div>
+                            
+                            <div class="text-center mt-4">
+                                <p class="mb-0">Bạn đã có tài khoản? <a href="login.html" class="text-decoration-none fw-bold">Đăng nhập ngay</a></p>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/main.js"></script>
+    <script src="../js/layout-loader.js"></script>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            document.title = 'Đăng ký - EngMate';
+            
+            // Check if already logged in
+            if (typeof isAuthenticated === 'function' && isAuthenticated()) {
+                showAlert('Bạn đã đăng nhập rồi. Đang chuyển hướng...', 'info');
+                setTimeout(() => {
+                    window.location.href = '../home/index.html';
+                }, 1500);
+            }
+            
+            // Auto-generate username from fullName
+            document.getElementById('fullName').addEventListener('input', function() {
+                const fullName = this.value;
+                const userNameField = document.getElementById('userName');
+                
+                if (fullName && !userNameField.value) {
+                    // Generate username from full name
+                    const username = generateUsername(fullName);
+                    userNameField.value = username;
+                }
+            });
+        });
+        
+        // Generate username from full name
+        function generateUsername(fullName) {
+            return fullName
+                .toLowerCase()
+                .replace(/[^a-zA-Z0-9\s]/g, '') // Remove special characters
+                .replace(/\s+/g, '_') // Replace spaces with underscores
+                .substring(0, 20) + Math.floor(Math.random() * 1000); // Add random number
+        }
+        
+        // Toggle password visibility
+        document.getElementById('togglePassword').addEventListener('click', function() {
+            togglePasswordField('password', this);
+        });
+
+        document.getElementById('toggleConfirmPassword').addEventListener('click', function() {
+            togglePasswordField('confirmPassword', this);
+        });
+
+        function togglePasswordField(fieldId, button) {
+            const field = document.getElementById(fieldId);
+            const icon = button.querySelector('i');
+            
+            if (field.type === 'password') {
+                field.type = 'text';
+                icon.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                field.type = 'password';
+                icon.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        }
+
+        // Password strength checker
+        document.getElementById('password').addEventListener('input', function() {
+            const password = this.value;
+            const strengthContainer = document.getElementById('passwordStrength');
+            const strengthBar = document.getElementById('strengthBar');
+            const strengthText = document.getElementById('strengthText');
+            
+            if (password.length === 0) {
+                strengthContainer.style.display = 'none';
+                return;
+            }
+            
+            strengthContainer.style.display = 'block';
+            
+            const strength = calculatePasswordStrength(password);
+            
+            strengthBar.style.width = strength.percentage + '%';
+            strengthBar.className = `progress-bar ${strength.colorClass}`;
+            strengthText.textContent = strength.text;
+        });
+
+        function calculatePasswordStrength(password) {
+            let score = 0;
+            
+            if (password.length >= 6) score += 1;
+            if (password.length >= 10) score += 1;
+            if (/[a-z]/.test(password)) score += 1;
+            if (/[A-Z]/.test(password)) score += 1;
+            if (/[0-9]/.test(password)) score += 1;
+            if (/[^A-Za-z0-9]/.test(password)) score += 1;
+            
+            let strength = {
+                percentage: (score / 6) * 100,
+                colorClass: '',
+                text: ''
+            };
+            
+            if (score < 2) {
+                strength.colorClass = 'bg-danger';
+                strength.text = 'Yếu';
+            } else if (score < 4) {
+                strength.colorClass = 'bg-warning';
+                strength.text = 'Trung bình';
+            } else if (score < 6) {
+                strength.colorClass = 'bg-info';
+                strength.text = 'Mạnh';
+            } else {
+                strength.colorClass = 'bg-success';
+                strength.text = 'Rất mạnh';
+            }
+            
+            return strength;
+        }
+
+        // Handle registration form submission
+        document.getElementById('registerForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = {
+                fullName: document.getElementById('fullName').value.trim(),
+                userName: document.getElementById('userName').value.trim(),
+                email: document.getElementById('email').value.trim(),
+                password: document.getElementById('password').value,
+                confirmPassword: document.getElementById('confirmPassword').value,
+                acceptTerms: document.getElementById('acceptTerms').checked
+            };
+            
+            // Clear previous errors
+            clearErrors();
+            
+            // Validate form
+            if (!validateForm(formData)) {
+                return;
+            }
+            
+            // Show loading state
+            const registerBtn = document.getElementById('registerBtn');
+            const originalText = registerBtn.innerHTML;
+            registerBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Đang tạo tài khoản...';
+            registerBtn.disabled = true;
+            
+            try {
+                await register(formData.userName, formData.email, formData.password, formData.fullName);
+                
+                // Success
+                showAlert('Đăng ký thành công! Chào mừng bạn đến với EngMate!', 'success');
+                
+                setTimeout(() => {
+                    window.location.href = '../home/index.html';
+                }, 1500);
+                
+            } catch (error) {
+                showAlert(error.message || 'Đã có lỗi xảy ra khi đăng ký', 'danger');
+                
+                // Reset button
+                registerBtn.innerHTML = originalText;
+                registerBtn.disabled = false;
+            }
+        });
+
+        // Google register - KÍCH HOẠT (giống login)
+        function loginWithGoogle() {
+            console.log('🔍 Starting Google OAuth registration...');
+            // Redirect to backend Google OAuth endpoint (same as login)
+            window.location.href = 'http://localhost:5000/api/auth/google';
+        }
+
+        // Form validation
+        function validateForm(data) {
+            let isValid = true;
+            
+            if (!data.fullName) {
+                showFieldError('fullName', 'Vui lòng nhập họ và tên');
+                isValid = false;
+            } else if (data.fullName.length < 2) {
+                showFieldError('fullName', 'Họ và tên phải có ít nhất 2 ký tự');
+                isValid = false;
+            }
+            
+            if (!data.userName) {
+                showFieldError('userName', 'Vui lòng nhập tên người dùng');
+                isValid = false;
+            } else if (!isValidUsername(data.userName)) {
+                showFieldError('userName', 'Tên người dùng chỉ chứa chữ cái, số và dấu gạch dưới');
+                isValid = false;
+            } else if (data.userName.length < 3) {
+                showFieldError('userName', 'Tên người dùng phải có ít nhất 3 ký tự');
+                isValid = false;
+            }
+            
+            if (!data.email) {
+                showFieldError('email', 'Vui lòng nhập địa chỉ email');
+                isValid = false;
+            } else if (!isValidEmail(data.email)) {
+                showFieldError('email', 'Địa chỉ email không hợp lệ');
+                isValid = false;
+            }
+            
+            if (!data.password) {
+                showFieldError('password', 'Vui lòng nhập mật khẩu');
+                isValid = false;
+            } else if (data.password.length < 6) {
+                showFieldError('password', 'Mật khẩu phải có ít nhất 6 ký tự');
+                isValid = false;
+            }
+            
+            if (!data.confirmPassword) {
+                showFieldError('confirmPassword', 'Vui lòng xác nhận mật khẩu');
+                isValid = false;
+            } else if (data.password !== data.confirmPassword) {
+                showFieldError('confirmPassword', 'Mật khẩu xác nhận không khớp');
+                isValid = false;
+            }
+            
+            if (!data.acceptTerms) {
+                showFieldError('acceptTerms', 'Bạn phải đồng ý với điều khoản sử dụng');
+                isValid = false;
+            }
+            
+            return isValid;
+        }
+
+        // Email validation
+        function isValidEmail(email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailRegex.test(email);
+        }
+
+        // Username validation
+        function isValidUsername(username) {
+            const usernameRegex = /^[a-zA-Z0-9_]+$/;
+            return usernameRegex.test(username);
+        }
+
+        // Show field error
+        function showFieldError(fieldName, message) {
+            const field = document.getElementById(fieldName);
+            const errorDiv = document.getElementById(fieldName + 'Error');
+            
+            field.classList.add('is-invalid');
+            errorDiv.textContent = message;
+        }
+
+        // Clear all errors
+        function clearErrors() {
+            document.querySelectorAll('.is-invalid').forEach(field => {
+                field.classList.remove('is-invalid');
+            });
+            document.querySelectorAll('.invalid-feedback').forEach(error => {
+                error.textContent = '';
+            });
+        }
+
+        // Show alert
+        function showAlert(message, type) {
+            const alertContainer = document.getElementById('alertContainer');
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show mb-4`;
+            alertDiv.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'danger' ? 'exclamation-circle' : 'info-circle'} me-2"></i>
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            
+            alertContainer.innerHTML = '';
+            alertContainer.appendChild(alertDiv);
+        }
+    </script>
+
+    <style>
+        .divider-text {
+            position: relative;
+            text-align: center;
+        }
+        
+        .divider-text span {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .divider-text hr {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            margin: 0;
+            z-index: 0;
+        }
+        
+        .logo-placeholder {
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .card {
+            border-radius: 15px;
+        }
+        
+        .btn {
+            border-radius: 10px;
+        }
+        
+        .form-control {
+            border-radius: 10px;
+        }
+        
+        .password-strength {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</body>
+</html>
+
